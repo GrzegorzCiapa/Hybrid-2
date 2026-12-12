@@ -70,8 +70,6 @@ Repozytorium zawiera kod, dane wejściowe i komplet wyników pełnego przebiegu,
 ```
 ├── README.md
 ├── run_hybrid2.py
-├── .gitignore
-├── .vscode/
 ├── Data/
 ├── hybrid2/
 └── hybrid2_results/
@@ -81,9 +79,6 @@ Repozytorium zawiera kod, dane wejściowe i komplet wyników pełnego przebiegu,
 |---|---|---|
 | `README.md` | 35 KB | ten opis (PL + EN) |
 | `run_hybrid2.py` | 8 KB | punkt wejścia: argumenty CLI, kolejność etapów, logowanie, podsumowanie w konsoli |
-| `.gitignore` | < 1 KB | pomija `__pycache__/`, `*.pyc` i wyniki trybu quick |
-| `.vscode/launch.json` | 1 KB | konfiguracje uruchomienia: pełny przebieg, quick, `--report-only` |
-| `.vscode/settings.json` | < 1 KB | interpreter Pythona dla VS Code |
 | **Dane wejściowe** | | |
 | `Data/klucz_qkd_1M.bin` | 128 KB | 4102 klucze QKD po 256 bitów z Clavis II |
 | `Data/klucz_qkd_1M_ids.txt` | 72 KB | identyfikatory KeyID kluczy |
@@ -324,8 +319,6 @@ The repository contains the code, input data and the complete results of the ful
 ```
 ├── README.md
 ├── run_hybrid2.py
-├── .gitignore
-├── .vscode/
 ├── Data/
 ├── hybrid2/
 └── hybrid2_results/
@@ -335,9 +328,6 @@ The repository contains the code, input data and the complete results of the ful
 |---|---|---|
 | `README.md` | 35 KB | this description (PL + EN) |
 | `run_hybrid2.py` | 8 KB | entry point: CLI arguments, stage order, logging, console summary |
-| `.gitignore` | < 1 KB | excludes `__pycache__/`, `*.pyc` and quick-mode results |
-| `.vscode/launch.json` | 1 KB | run configurations: full run, quick, `--report-only` |
-| `.vscode/settings.json` | < 1 KB | Python interpreter for VS Code |
 | **Input data** | | |
 | `Data/klucz_qkd_1M.bin` | 128 KB | 4102 QKD keys of 256 bits from Clavis II |
 | `Data/klucz_qkd_1M_ids.txt` | 72 KB | KeyIDs of the keys |
