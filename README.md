@@ -8,13 +8,13 @@
 
 # Wersja polska
 
-Hybryda 2 łączy **kwantową dystrybucję klucza** (rzeczywisty klucz z systemu ID Quantique Clavis II, protokół BB84, światłowód 6,632 km) z **szybkim szyfrowaniem symetrycznym AES-256-GCM**. Nie używa algorytmów PQC. Projekt odpowiada na trzy pytania:
+Symulacja i pomiary hybrydowej architektury zabezpieczeń łączności krytycznej, która łączy **kwantową dystrybucję klucza** (rzeczywisty klucz z systemu ID Quantique Clavis II, protokół BB84, światłowód 6,632 km) z **szybkim szyfrowaniem symetrycznym AES-256-GCM** (Hybryda 2). Architektura nie używa algorytmów PQC. Projekt odpowiada na trzy pytania:
 
 1. **Wydajność:** czy klucze QKD dostarczane w tempie ok. 400 bit/s wystarczą do ochrony łączy rzędu Gb/s, jeśli wymienia się je okresowo w AES-256-GCM?
 2. **Granica fizyczna:** przy jakiej szybkości łącza i jakim okresie wymiany klucza QKD nadąża, a kiedy bufor kluczy się wyczerpuje?
 3. **Bezpieczeństwo:** jak szybko kanał kwantowy wykrywa podsłuch (atak przechwyć-i-wyślij) i jak długo łącze działa na zapasie kluczy po wykryciu ataku?
 
-Pomiary wydajności wykonano **tą samą metodą i na tym samym komputerze** co dla Hybrydy 1 (EQRNG z komputera kwantowego IQM Odra 5 + ML-KEM/ML-DSA + AES-256-GCM, podrozdział 7.3), dzięki czemu wyniki obu hybryd są bezpośrednio porównywalne.
+Pomiary wydajności wykonano **tą samą metodą i na tym samym komputerze** co w projekcie referencyjnym Hybryda 1 (EQRNG z komputera kwantowego IQM Odra 5 + ML-KEM/ML-DSA + AES-256-GCM, bez kanału kwantowego), dzięki czemu wyniki obu architektur są bezpośrednio porównywalne.
 
 ## Najważniejsze wyniki
 
@@ -61,31 +61,47 @@ Klucz QKD pełni rolę zewnętrznego klucza współdzielonego (PSK). Sesja nie z
 | `klucz_qkd_1M_ids.txt` | 4102 identyfikatory KeyID Clavisa, wiersz *i* odpowiada kluczowi *i* w pliku `.bin`. |
 | `rawlogs_20261204_klucz` | Telemetria stacji Boba. Program wybiera z niej sesję z 4.12.2026 (8 cykli destylacji) i odczytuje QBER, bity przesiane i tajne, bity ujawnione przez Cascade, czasy etapów oraz SKR raportowany przez urządzenie. |
 
-Dane pochodzą z repozytorium [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-) (podrozdział 7.1 pracy). Plik zawiera tylko klucze zarezerwowane po stronie Boba (naprzemienna rezerwacja KeyID). W symulacji obie strony używają tej samej kopii.
+Dane pochodzą z repozytorium [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-), w którym opisano pomiar QKD i analizę klucza. Plik zawiera tylko klucze zarezerwowane po stronie Boba (naprzemienna rezerwacja KeyID). W symulacji obie strony używają tej samej kopii.
 
-## Struktura repozytorium
+## Pliki w repozytorium
+
+Repozytorium zawiera kod, dane wejściowe i komplet wyników pełnego przebiegu, więc wszystkie tabele i wykresy z tego opisu można sprawdzić bez ponownego uruchamiania programu.
 
 ```
-Hybryda 2/
-├── run_hybrid2.py              punkt wejścia (CLI)
 ├── README.md
-├── .vscode/                    konfiguracje: pełny / quick / --report-only
-├── Data/                       dane z Clavis II (tylko odczyt)
+├── run_hybrid2.py
+├── .gitignore
+├── .vscode/
+├── Data/
 ├── hybrid2/
-│   ├── __init__.py
-│   ├── h1_common.py            kod pomiarowy przeniesiony bez zmian z Hybrydy 1
-│   ├── clavis_log.py           parser telemetrii Clavis II i statystyki sesji
-│   ├── qkd_kms.py              KME Alicji i Boba (interfejs w stylu ETSI GS QKD 014), pula OTP
-│   ├── session.py              TLS 1.3 z zewnętrznym PSK (psk_ke) i wymiana klucza z bufora
-│   ├── verification.py         19 testów poprawności wykonywanych przed pomiarami
-│   ├── benchmarks.py           pomiary M1-M4 (sesja, warstwa danych, OTP, Smart Grid)
-│   ├── network_model.py        model sieci TCP (identyczny jak w Hybrydzie 1)
-│   ├── key_budget.py           dźwignia klucza, nadążanie QKD, czasy wyczerpania
-│   ├── eve_sim.py              podsłuch Ewy: model, Monte Carlo BB84, wykrywalność
-│   ├── kms_dynamics.py         symulacja poziomu bufora KMS w czasie z atakiem
-│   └── reporting.py            środowisko, JSON, CSV, tabele LaTeX, wykresy
-└── hybrid2_results/            wyniki pełnego przebiegu (opis niżej)
+└── hybrid2_results/
 ```
+
+| Plik | Rozmiar | Opis |
+|---|---|---|
+| `README.md` | 35 KB | ten opis (PL + EN) |
+| `run_hybrid2.py` | 8 KB | punkt wejścia: argumenty CLI, kolejność etapów, logowanie, podsumowanie w konsoli |
+| `.gitignore` | < 1 KB | pomija `__pycache__/`, `*.pyc` i wyniki trybu quick |
+| `.vscode/launch.json` | 1 KB | konfiguracje uruchomienia: pełny przebieg, quick, `--report-only` |
+| `.vscode/settings.json` | < 1 KB | interpreter Pythona dla VS Code |
+| **Dane wejściowe** | | |
+| `Data/klucz_qkd_1M.bin` | 128 KB | 4102 klucze QKD po 256 bitów z Clavis II |
+| `Data/klucz_qkd_1M_ids.txt` | 72 KB | identyfikatory KeyID kluczy |
+| `Data/rawlogs_20261204_klucz` | 359 KB | telemetria stacji Boba (QBER, Cascade, PA, SKR, czasy etapów) |
+| **Kod (`hybrid2/`)** | | |
+| `__init__.py` | < 1 KB | opis pakietu i wersja (1.0.0) |
+| `h1_common.py` | 19 KB | funkcje pomiarowe, harmonogram kluczy TLS 1.3, ochrona rekordów, model TCP i formatowanie wykresów przeniesione bez zmian z Hybrydy 1 |
+| `clavis_log.py` | 17 KB | parser telemetrii Clavis II, wybór sesji, statystyki cykli, ślad czasowy dopływu kluczy |
+| `qkd_kms.py` | 13 KB | KME Alicji i Boba z interfejsem w stylu ETSI GS QKD 014 (`get_status`, `get_key`, `get_key_with_key_ids`), błędy z kodami HTTP, pula bajtów dla OTP |
+| `session.py` | 9 KB | nawiązanie sesji TLS 1.3 z zewnętrznym PSK (binder, Finished, klucze ruchu) i wymiana klucza z bufora KMS |
+| `verification.py` | 17 KB | 19 testów poprawności wykonywanych przed pomiarami |
+| `benchmarks.py` | 14 KB | pomiary M1-M4: sesja, warstwa danych AES-256-GCM, OTP, Smart Grid |
+| `network_model.py` | 8 KB | rozmiar nawiązania sesji PSK i model TCP (czas do ostatniego bajtu, efektywna przepustowość) |
+| `key_budget.py` | 6 KB | dźwignia klucza, maksymalna szybkość łącza, siatka nadążania i czasy wyczerpania |
+| `eve_sim.py` | 13 KB | model QBER i SKR przy podsłuchu, Monte Carlo BB84, prawdopodobieństwo wykrycia |
+| `kms_dynamics.py` | 9 KB | symulacja poziomu bufora KMS w czasie z atakiem |
+| `reporting.py` | 47 KB | zbieranie danych o środowisku, zapis JSON i CSV, tabele LaTeX, 5 wykresów |
+| **Wyniki (`hybrid2_results/`)** | ok. 14 MB | wyniki pełnego przebiegu, opisane w sekcji [Pliki wynikowe](#pliki-wynikowe-hybrid2_results) |
 
 ## Jak to działa
 
@@ -141,7 +157,7 @@ W VS Code dostępne są konfiguracje „Hybryda 2 – pełny”, „Hybryda 2 �
 
 ## Wyniki
 
-### Nawiązanie sesji (Tabela 7.3 w pracy)
+### Nawiązanie sesji
 
 | Parametr | Hybryda 2 (QKD) | Hybryda 1 L3 / L5 | A2 (ECDH P-256 + ECDSA) |
 |---|---|---|---|
@@ -234,13 +250,11 @@ Nowy klucz pojawia się średnio co 0,605 s niezależnie od szybkości łącza. 
 5. Przepustowości sieci pochodzą z modelu analitycznego (jak w Hybrydzie 1) ze zmierzonymi czasami CPU.
 6. Pomiary CPU wykonano na jednym rdzeniu laptopa (Windows 11, Python + OpenSSL przez `cryptography`).
 
-## Powiązane repozytoria
+## Powiązane repozytorium
 
-- [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-): pomiar QKD i analiza klucza (podrozdział 7.1)
-- [EQRNG-Protocol-on-IQM-spark-Odra-5](https://github.com/GrzegorzCiapa/EQRNG-Protocol-on-IQM-spark-Odra-5): splątany generator EQRNG na IQM Odra 5 (podrozdział 7.2)
-- Hybryda 1: EQRNG + ML-KEM/ML-DSA + AES-256-GCM (podrozdział 7.3)
+- [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-): pomiar QKD BB84 na ID Quantique Clavis II i analiza kryptograficzna klucza (źródło danych tego projektu)
 
-Autor: Grzegorz Ciapa, Politechnika Wrocławska, 2026.
+Autor: Grzegorz Ciapa, 2026.
 
 ---
 
@@ -248,15 +262,13 @@ Autor: Grzegorz Ciapa, Politechnika Wrocławska, 2026.
 
 # English version
 
-Simulation and measurements of **Hybrid 2** from the engineering thesis *"Hybrid protection of critical communications through the integration of quantum key distribution (QKD) with post-quantum classical cryptography (PQC) for maintaining high link throughput"* (Wrocław University of Science and Technology, 2026), section 7.4.
-
-Hybrid 2 combines **quantum key distribution** (a real key from an ID Quantique Clavis II system, BB84 protocol, 6.632 km fibre) with **fast symmetric AES-256-GCM encryption**. It uses no PQC algorithms. The project answers three questions:
+Simulation and measurements of a hybrid security architecture for critical communications that combines **quantum key distribution** (a real key from an ID Quantique Clavis II system, BB84 protocol, 6.632 km fibre) with **fast symmetric AES-256-GCM encryption** (Hybrid 2). The architecture uses no PQC algorithms. The project answers three questions:
 
 1. **Performance:** are QKD keys delivered at about 400 bit/s enough to protect Gb/s links if they are rotated periodically in AES-256-GCM?
 2. **Physical limit:** at what link speed and rekeying period can QKD keep up, and when does the key buffer run out?
 3. **Security:** how quickly does the quantum channel detect eavesdropping (intercept-resend attack), and how long can the link run on its key reserve after an attack is detected?
 
-Performance was measured **with the same method and on the same computer** as Hybrid 1 (EQRNG from the IQM Odra 5 quantum computer + ML-KEM/ML-DSA + AES-256-GCM, section 7.3), so the results of both hybrids are directly comparable.
+Performance was measured **with the same method and on the same computer** as the reference project Hybrid 1 (EQRNG from the IQM Odra 5 quantum computer + ML-KEM/ML-DSA + AES-256-GCM, no quantum channel), so the results of both architectures are directly comparable.
 
 ## Key results
 
@@ -303,31 +315,47 @@ The QKD key acts as an external pre-shared key (PSK). The session has no (EC)DHE
 | `klucz_qkd_1M_ids.txt` | 4102 Clavis KeyIDs, line *i* corresponds to key *i* in the `.bin` file. |
 | `rawlogs_20261204_klucz` | Bob's station telemetry. The program selects the 4 Dec 2026 session (8 distillation cycles) and reads QBER, sifted and secret bits, bits disclosed by Cascade, stage timings and the device-reported SKR. |
 
-The data come from the [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-) repository (thesis section 7.1). The file contains only keys reserved on Bob's side (alternating KeyID reservation). Both sides of the simulation use the same copy.
+The data come from the [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-) repository, which documents the QKD measurement and key analysis. The file contains only keys reserved on Bob's side (alternating KeyID reservation). Both sides of the simulation use the same copy.
 
-## Repository structure
+## Files in the repository
+
+The repository contains the code, input data and the complete results of the full run, so every table and figure in this description can be checked without running the program again.
 
 ```
-Hybryda 2/
-├── run_hybrid2.py              entry point (CLI)
 ├── README.md
-├── .vscode/                    configurations: full / quick / --report-only
-├── Data/                       Clavis II data (read-only)
+├── run_hybrid2.py
+├── .gitignore
+├── .vscode/
+├── Data/
 ├── hybrid2/
-│   ├── __init__.py
-│   ├── h1_common.py            measurement code copied unchanged from Hybrid 1
-│   ├── clavis_log.py           Clavis II telemetry parser and session statistics
-│   ├── qkd_kms.py              Alice's and Bob's KMEs (ETSI GS QKD 014-style interface), OTP pool
-│   ├── session.py              TLS 1.3 with external PSK (psk_ke) and rekeying from the buffer
-│   ├── verification.py         19 correctness tests run before measurements
-│   ├── benchmarks.py           measurements M1-M4 (session, data plane, OTP, Smart Grid)
-│   ├── network_model.py        TCP network model (identical to Hybrid 1)
-│   ├── key_budget.py           key leverage, QKD sustainability, exhaustion times
-│   ├── eve_sim.py              eavesdropper Eve: model, BB84 Monte Carlo, detectability
-│   ├── kms_dynamics.py         KMS buffer level over time with an attack
-│   └── reporting.py            environment, JSON, CSV, LaTeX tables, figures
-└── hybrid2_results/            results of the full run (see below)
+└── hybrid2_results/
 ```
+
+| File | Size | Description |
+|---|---|---|
+| `README.md` | 35 KB | this description (PL + EN) |
+| `run_hybrid2.py` | 8 KB | entry point: CLI arguments, stage order, logging, console summary |
+| `.gitignore` | < 1 KB | excludes `__pycache__/`, `*.pyc` and quick-mode results |
+| `.vscode/launch.json` | 1 KB | run configurations: full run, quick, `--report-only` |
+| `.vscode/settings.json` | < 1 KB | Python interpreter for VS Code |
+| **Input data** | | |
+| `Data/klucz_qkd_1M.bin` | 128 KB | 4102 QKD keys of 256 bits from Clavis II |
+| `Data/klucz_qkd_1M_ids.txt` | 72 KB | KeyIDs of the keys |
+| `Data/rawlogs_20261204_klucz` | 359 KB | Bob's station telemetry (QBER, Cascade, PA, SKR, stage timings) |
+| **Code (`hybrid2/`)** | | |
+| `__init__.py` | < 1 KB | package description and version (1.0.0) |
+| `h1_common.py` | 19 KB | measurement helpers, TLS 1.3 key schedule, record protection, TCP model and plot formatting copied unchanged from Hybrid 1 |
+| `clavis_log.py` | 17 KB | Clavis II telemetry parser, session selection, cycle statistics, key inflow time trace |
+| `qkd_kms.py` | 13 KB | Alice's and Bob's KMEs with an ETSI GS QKD 014-style interface (`get_status`, `get_key`, `get_key_with_key_ids`), errors with HTTP codes, byte pool for OTP |
+| `session.py` | 9 KB | TLS 1.3 session setup with external PSK (binder, Finished, traffic keys) and rekeying from the KMS buffer |
+| `verification.py` | 17 KB | 19 correctness tests run before measurements |
+| `benchmarks.py` | 14 KB | measurements M1-M4: session, AES-256-GCM data plane, OTP, Smart Grid |
+| `network_model.py` | 8 KB | PSK session setup size and TCP model (time to last byte, effective throughput) |
+| `key_budget.py` | 6 KB | key leverage, maximum link speed, sustainability grid and exhaustion times |
+| `eve_sim.py` | 13 KB | QBER and SKR model under eavesdropping, BB84 Monte Carlo, detection probability |
+| `kms_dynamics.py` | 9 KB | KMS buffer level over time with an attack |
+| `reporting.py` | 47 KB | environment collection, JSON and CSV output, LaTeX tables, 5 figures |
+| **Results (`hybrid2_results/`)** | approx. 14 MB | full-run results, described in [Output files](#output-files-hybrid2_results) |
 
 ## How it works
 
@@ -383,7 +411,7 @@ VS Code configurations "Hybryda 2 – pełny" (full), "Hybryda 2 – quick" and 
 
 ## Results
 
-### Session setup (Table 7.3 in the thesis)
+### Session setup
 
 | Parameter | Hybrid 2 (QKD) | Hybrid 1 L3 / L5 | A2 (ECDH P-256 + ECDSA) |
 |---|---|---|---|
@@ -476,10 +504,8 @@ A new key arrives on average every 0.605 s regardless of link speed. Hybrid 1 pr
 5. Network throughputs come from an analytic model (as in Hybrid 1) with measured CPU times.
 6. CPU measurements were taken on a single laptop core (Windows 11, Python + OpenSSL via `cryptography`).
 
-## Related repositories
+## Related repository
 
-- [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-): QKD measurement and key analysis (section 7.1)
-- [EQRNG-Protocol-on-IQM-spark-Odra-5](https://github.com/GrzegorzCiapa/EQRNG-Protocol-on-IQM-spark-Odra-5): entangled EQRNG on IQM Odra 5 (section 7.2)
-- Hybrid 1: EQRNG + ML-KEM/ML-DSA + AES-256-GCM (section 7.3)
+- [QKD-BB84-ID-Quantique-Clavis-II-](https://github.com/GrzegorzCiapa/QKD-BB84-ID-Quantique-Clavis-II-): BB84 QKD measurement on ID Quantique Clavis II and cryptographic key analysis (data source for this project)
 
-Author: Grzegorz Ciapa, Wrocław University of Science and Technology, 2026.
+Author: Grzegorz Ciapa, 2026.
