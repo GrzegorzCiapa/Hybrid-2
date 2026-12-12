@@ -1,0 +1,159 @@
+"""Hybryda 2 (QKD Clavis II -> bufor KMS ETSI 014 -> TLS 1.3 PSK -> AES-256-GCM): pelny przebieg.
+
+Uzycie:
+    python run_hybrid2.py                 # pelne pomiary (N=1000, warmup=50, 256 MB)
+    python run_hybrid2.py --quick         # szybki test dymny calego potoku
+    python run_hybrid2.py --report-only   # odtworzenie CSV, LaTeX i wykresow z results.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import logging
+import sys
+import time
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+CLAVIS_DIR = BASE_DIR.parent / "Clavis II QKD"
+
+
+def setup_logging(out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fmt = logging.Formatter("%(asctime)s %(levelname)-7s %(name)s: %(message)s", "%H:%M:%S")
+    root = logging.getLogger()
+    root.setLevel(logging.DEBUG)
+    console = logging.StreamHandler(sys.stdout)
+    console.setLevel(logging.INFO)
+    console.setFormatter(fmt)
+    file = logging.FileHandler(out_dir / "run.log", mode="w", encoding="utf-8")
+    file.setLevel(logging.DEBUG)
+    file.setFormatter(fmt)
+    root.handlers[:] = [console, file]
+    logging.getLogger("matplotlib").setLevel(logging.WARNING)
+    logging.getLogger("PIL").setLevel(logging.WARNING)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data-dir", type=Path, default=BASE_DIR / "Data")
+    ap.add_argument("--h1-results", type=Path,
+                    default=BASE_DIR.parent / "Hybryda 1" / "hybrid1_results" / "results.json")
+    ap.add_argument("--out", type=Path, default=BASE_DIR / "hybrid2_results")
+    ap.add_argument("--n", type=int, default=1000)
+    ap.add_argument("--warmup", type=int, default=50)
+    ap.add_argument("--dataplane-mb", type=int, default=256)
+    ap.add_argument("--reps", type=int, default=5)
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--mc-pulses", type=int, default=4_000_000)
+    ap.add_argument("--horizon-h", type=float, default=6.0)
+    ap.add_argument("--attack-h", type=float, default=2.0)
+    ap.add_argument("--quick", action="store_true",
+                    help="szybki test dymny (N=30, 16 MB, 1 powtorzenie, MC 4e5, rzadsza siatka f)")
+    ap.add_argument("--no-pin", action="store_true", help="bez przypinania do rdzenia P")
+    ap.add_argument("--report-only", action="store_true",
+                    help="bez pomiarow: odtworz CSV, LaTeX i wykresy z istniejacego results.json")
+    args = ap.parse_args()
+    if not args.out.is_absolute():
+        args.out = BASE_DIR / args.out
+    if not args.data_dir.is_absolute():
+        args.data_dir = BASE_DIR / args.data_dir
+
+    if args.report_only:
+        from hybrid2.reporting import export_all
+
+        results = json.loads((args.out / "results.json").read_text(encoding="utf-8"))
+        logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(name)s: %(message)s")
+        export_all(results, args.out)
+        return 0
+
+    setup_logging(args.out)
+    log = logging.getLogger("hybrid2")
+    t_start = time.time()
+
+    from hybrid2 import __version__
+    from hybrid2.benchmarks import BenchConfig, run_all
+    from hybrid2.clavis_log import analyze_clavis
+    from hybrid2.h1_common import KB, MB, pin_to_performance_core
+    from hybrid2.eve_sim import run_eve
+    from hybrid2.key_budget import key_budget
+    from hybrid2.kms_dynamics import run_kms_dynamics
+    from hybrid2.network_model import network_model
+    from hybrid2.qkd_kms import (IDS_FILE, KEY_FILE, KEY_SIZE_B, LOG_FILE, QKDBytePool, QKDLink, check_key_file,
+                                 ensure_data)
+    from hybrid2.reporting import build_assumptions, collect_environment, export_all, load_h1_reference
+    from hybrid2.verification import control_report, verify_hybrid2
+
+    pinning = {"pinned": False} if args.no_pin else pin_to_performance_core()
+
+    log.info("=== Dane wejsciowe (%s) ===", args.data_dir)
+    data_files = ensure_data(args.data_dir, CLAVIS_DIR if CLAVIS_DIR.exists() else None)
+    check_key_file(args.data_dir / KEY_FILE)
+
+    log.info("=== Logi Clavis II (sesja z pracy) ===")
+    clavis, session = analyze_clavis(args.data_dir, LOG_FILE, IDS_FILE, 8 * data_files[KEY_FILE]["bytes"])
+
+    mc_pulses = 400_000 if args.quick else args.mc_pulses
+    verification = verify_hybrid2(args.data_dir, clavis, mc_pulses, args.seed)
+    if not verification["all_passed"]:
+        failed = [f"{r['no']}. {r['test']}" for r in verification["checks"] if not r["ok"]]
+        raise SystemExit(f"verify_hybrid2: niezaliczone testy ({', '.join(failed)}) - pomiary przerwane")
+
+    if args.quick:
+        cfg = BenchConfig(n=30, warmup=5, n_frames=300, n_frames_pqc=100, dataplane_bytes=16 * MB,
+                          dataplane_reps=1, rekey_periods=(None, 4 * MB, MB, 256 * KB))
+    else:
+        cfg = BenchConfig(n=args.n, warmup=args.warmup, dataplane_bytes=args.dataplane_mb * MB,
+                          dataplane_reps=args.reps)
+    bench_link = QKDLink.from_data_dir(args.data_dir, "benchmark")
+    otp_pool = QKDBytePool(bench_link.raw, "QKD-OTP")
+    log.info("=== Benchmarki (bufor KMS %d kluczy, pula OTP %d B) ===", bench_link.n_keys, otp_pool.size)
+    bench = run_all(bench_link, otp_pool, cfg, clavis["stats"]["SKR_urzadzenie_bps"])
+
+    log.info("=== Wyniki Hybrydy 1 (porownanie) ===")
+    h1 = load_h1_reference(args.h1_results)
+    log.info("=== Model sieci (TTLB, goodput) ===")
+    net = network_model(bench["session"]["median_us"], h1)
+    log.info("=== Budzet klucza QKD i nadazanie ===")
+    budget = key_budget(clavis["stats"], h1, bench_link.n_keys, KEY_SIZE_B)
+    log.info("=== Podsluch Ewy (model + Monte Carlo, seed %d, %d impulsow / punkt) ===", args.seed, mc_pulses)
+    eve = run_eve(clavis["stats"], args.seed, mc_pulses, args.quick)
+    log.info("=== Dynamika bufora KMS (horyzont %.1f h, atak w %.1f h) ===", args.horizon_h, args.attack_h)
+    kms_dyn = run_kms_dynamics(clavis["trace"], clavis["stats"]["session_time_s"], bench_link.n_keys,
+                               clavis["stats"], eve, budget, args.horizon_h, args.attack_h)
+
+    results = {
+        "meta": {
+            "package": "hybrid2", "version": __version__,
+            "generated": datetime.datetime.now().isoformat(timespec="seconds"),
+            "runtime_s": None, "quick_mode": args.quick, "seed": args.seed,
+            "cli": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
+        },
+        "environment": collect_environment(pinning),
+        "data_files": data_files,
+        "clavis": clavis,
+        "verification": verification,
+        "benchmarks": bench,
+        "network": net,
+        "key_budget": budget,
+        "eve": eve,
+        "kms_dynamics": kms_dyn,
+        "h1_reference": h1,
+    }
+    results["assumptions"] = build_assumptions(results)
+    results = {k: results[k] for k in ("meta", "environment", "assumptions")} | results
+    log.info("=== Kontrola z sekcja 10 ===")
+    results["control_checks"] = control_report(results)
+    results["meta"]["runtime_s"] = round(time.time() - t_start, 1)
+    log.info("=== Eksport (%s) ===", args.out)
+    export_all(results, args.out)
+    log.info("Gotowe w %.1f s. Resetow bufora KMS (benchmark): %d %s; resetow puli OTP: %d %s",
+             time.time() - t_start, bench_link.reset_count, bench_link.stats()["reset_reasons"],
+             otp_pool.reset_count, otp_pool.stats()["reset_reasons"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

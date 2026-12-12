@@ -1,0 +1,158 @@
+% Tabele Hybrydy 2 - wymagany pakiet booktabs
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Parametry sesji QKD Clavis II (BB84, 2026-12-04) odczytane z logów urządzenia}
+\label{tab:h2_clavis}
+\begin{tabular}{lr}
+\toprule
+Wielkość & Wartość \\
+\midrule
+Sesja (start, log Clavis II) & 2026-12-04 17:38:04 \\
+Długość linii (szpula) [km] & 6{,}631 \\
+Cykle udane / wszystkie & 8 / 8 \\
+Bity surowe & 12\,439\,754 \\
+Bity przesiane & 6\,217\,948 \\
+Bity tajne & 2\,310\,633 \\
+Bity ujawnione (Cascade) & 833\,962 \\
+QBER średni / ważony [\%] & 1{,}534 / 1{,}515 \\
+QBER min / max [\%] & 1{,}434 / 1{,}608 \\
+$\sigma_{\mathrm{cykl}}$ QBER [p.p.] & 0{,}073 \\
+$f_{EC}$ średni / ważony (min--max) & 1{,}181 / 1{,}184 (1{,}137--1{,}193) \\
+$r$ = tajne / przesiane (min--max) & 0{,}3716 (0{,}348--0{,}379) \\
+SKR urządzenia [bit/s] (średnia 7 wartości) & 423{,}1 \\
+Czas sesji [s] & 5\,127 \\
+SKR efektywny [bit/s] (bity tajne / czas sesji) & 450{,}7 \\
+Przepływność przesiewania $R_{sift}$ [bit/s] & 1\,212{,}8 \\
+Średni odstęp cykli [s] & 668{,}9 \\
+Przesiewanie / Cascade / PA / uwierzytelnienie [s] (śr. na cykl) & 7{,}53 / 11{,}21 / 0{,}714 / 0{,}253 \\
+Klucz w pliku [bit] (klucze 256 bit) & 1\,050\,112 (4\,102) \\
+Udział puli (plik / bity tajne sesji) & 0{,}454 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Nawiązanie sesji (1 wątek): Hybryda 2 (TLS 1.3 z zewnętrznym PSK z QKD) wobec A2, D1, D2 z Hybrydy 1. Goodput i narzut TTLB względem A2 z modelu sieci (1 Gb/s, RTT 2 ms, bez strat, scenariusz I). H2 liczy pełny harmonogram kluczy RFC 8446 po obu stronach.}
+\label{tab:h2_sesja}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+Wariant & Zestaw & Mediana [$\mu$s] & p99 [$\mu$s] & Sesje/s & Start [B] & Segm. & GP 1 KB & GP 1 MB & GP 100 MB & Narzut 1 KB [\%] & Narzut 100 MB [\%] \\
+\midrule
+H2 & PSK z QKD (psk\_ke) & 128{,}6 & 220{,}3 & 7\,522 & 520 & 3 & 1{,}3 & 398{,}6 & 958{,}2 & -2{,}19 & -0{,}016 \\
+A2 & ECDH P-256 + ECDSA P-256 & 264{,}9 & 434{,}6 & 3\,646 & 674 & 3 & 1{,}3 & 396{,}0 & 958{,}1 & 0{,}00 & 0{,}000 \\
+D1 & ML-KEM-768 + ML-DSA-65 (EQRNG) & 426{,}3 & 1\,030{,}0 & 2\,091 & 6\,054 & 6 & 1{,}3 & 392{,}2 & 957{,}9 & 3{,}27 & 0{,}023 \\
+D2 & ML-KEM-1024 + ML-DSA-87 (EQRNG) & 560{,}6 & 1\,252{,}8 & 1\,614 & 8\,236 & 8 & 1{,}2 & 389{,}5 & 957{,}7 & 5{,}70 & 0{,}041 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Przepustowość AES-256-GCM (strumień 256 MB, rekordy 16 KB, mediana z 5 powtórzeń) przy wymianie klucza QKD z bufora KMS co V bajtów (H2) oraz przy rekeyingu ML-KEM z EQRNG (H1, ten sam laptop, ta sama metoda; H1: strumień 256 MB). OTP: XOR numpy na pełnej puli klucza.}
+\label{tab:h2_dataplane}
+\begin{tabular}{lrrrrrr}
+\toprule
+Okres wymiany & Wymian & Klucz QKD [B] & H2 QKD [Gb/s] & $\Delta$ H2 [\%] & H1 ML-KEM-768 [Gb/s] & H1 ML-KEM-1024 [Gb/s] \\
+\midrule
+brak rotacji & 0 & 0 & 48{,}94 & -- & 49{,}03 & -- \\
+co 64 MB & 3 & 128 & 47{,}76 & -2{,}4 & 47{,}11 & 47{,}22 \\
+co 16 MB & 15 & 512 & 48{,}15 & -1{,}6 & 44{,}67 & 45{,}19 \\
+co 1 MB & 255 & 8\,192 & 41{,}45 & -15{,}3 & 28{,}88 & 24{,}34 \\
+co 256 KB & 1023 & 32\,768 & 29{,}40 & -39{,}9 & -- & -- \\
+co 64 KB & 4095 & 131\,072 & 13{,}09 & -73{,}3 & -- & -- \\
+OTP (XOR, klucz 1:1) & -- & 131\,264 & 22{,}98 & -- & 22{,}02 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Dźwignia klucza (KLR) i wolumen chroniony zapasem 4102 kluczy QKD (H2, 32 B na wymianę) wobec jednej akwizycji 5Q z Hybrydy 1 (L3, PFS 96 B na rotację) oraz maksymalna szybkość łącza $R_{max}(V) = \mathrm{SKR} \cdot 8V / 256$, przy której QKD nadąża. $\Delta T_{min}$ = 0{,}605 s (SKR urządzenia), 0{,}568 s (SKR efektywny). OTP: OTP (klucz QKD 1:1): 128,19 KB; OTP Hybryda 1 (pula 5Q 1:1): 209,44 KB.}
+\label{tab:h2_budzet}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+V & Wymian H2 & Wolumen H2 & KLR H2 & Rotacji H1 & Wolumen H1 & KLR H1 & $R_{max}$ urz. [Gb/s] & $R_{max}$ ef. [Gb/s] & $R_{max}$ udz. [Gb/s] \\
+\midrule
+64 MB & 4\,102 & 256,38 GB & 2\,097\,152 & 2\,234 & 139,62 GB & 699\,051 & 0{,}887 & 0{,}945 & 0{,}403 \\
+256 MB & 4\,102 & 1,00 TB & 8\,388\,608 & 2\,234 & 558,50 GB & 2\,796\,203 & 3{,}549 & 3{,}781 & 1{,}613 \\
+1 GB & 4\,102 & 4,01 TB & 33\,554\,432 & 2\,234 & 2,18 TB & 11\,184\,811 & 14{,}197 & 15{,}122 & 6{,}452 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Nadążanie QKD za zapotrzebowaniem łącza (obciążenie 100\%, SKR urządzenia): czas wyczerpania zapasu 4102 kluczy z dopływem QKD (bez ataku) i bez dopływu (atak wykryty, nowe klucze odrzucane). Ostatnia kolumna: symulacja bufora KMS z rzeczywistym śladem cykli i atakiem w 2{,}0 h (czas od startu).}
+\label{tab:h2_nadazanie}
+\begin{tabular}{llrrcrrr}
+\toprule
+Łącze & V & Zużycie [kl./s] & Dopływ [kl./s] & Nadąża & $T$ z QKD & $T$ bez QKD & Symulacja z atakiem \\
+\midrule
+1 Gb/s & 1 MB & 119{,}209 & 1{,}653 & nie & 34{,}9 s & 34{,}4 s & -- \\
+1 Gb/s & 16 MB & 7{,}451 & 1{,}653 & nie & 11{,}8 min & 9{,}2 min & -- \\
+1 Gb/s & 64 MB & 1{,}863 & 1{,}653 & nie & 5{,}43 h & 36{,}7 min & 2{,}42 h \\
+1 Gb/s & 256 MB & 0{,}466 & 1{,}653 & tak & $\infty$ & 2{,}45 h & -- \\
+1 Gb/s & 1 GB & 0{,}116 & 1{,}653 & tak & $\infty$ & 9{,}79 h & brak w horyzoncie \\
+10 Gb/s & 1 MB & 1\,192{,}093 & 1{,}653 & nie & 3{,}4 s & 3{,}4 s & -- \\
+10 Gb/s & 16 MB & 74{,}506 & 1{,}653 & nie & 56{,}3 s & 55{,}1 s & -- \\
+10 Gb/s & 64 MB & 18{,}626 & 1{,}653 & nie & 4{,}0 min & 3{,}7 min & 3{,}7 min \\
+10 Gb/s & 256 MB & 4{,}657 & 1{,}653 & nie & 22{,}8 min & 14{,}7 min & -- \\
+10 Gb/s & 1 GB & 1{,}164 & 1{,}653 & tak & $\infty$ & 58{,}7 min & 3{,}87 h \\
+100 Gb/s & 1 MB & 11\,920{,}929 & 1{,}653 & nie & 0{,}3 s & 0{,}3 s & -- \\
+100 Gb/s & 16 MB & 745{,}058 & 1{,}653 & nie & 5{,}5 s & 5{,}5 s & -- \\
+100 Gb/s & 64 MB & 186{,}265 & 1{,}653 & nie & 22{,}2 s & 22{,}0 s & -- \\
+100 Gb/s & 256 MB & 46{,}566 & 1{,}653 & nie & 91{,}3 s & 88{,}1 s & -- \\
+100 Gb/s & 1 GB & 11{,}642 & 1{,}653 & nie & 6{,}8 min & 5{,}9 min & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Podsłuch Ewy (przechwyć-i-wyślij na ułamku $f$ impulsów): progi wykrycia i bezpieczeństwa. Monte Carlo: 4\,000\,000 impulsów na punkt $f$, seed 2026.}
+\label{tab:h2_ewa}
+\begin{tabular}{lrl}
+\toprule
+Wielkość & Wartość & Źródło \\
+\midrule
+$Q_0$ (średnia ważona cykli) [\%] & 1{,}515 & zmierzone \\
+$\sigma_{\mathrm{cykl}}$ / $\sigma_{\mathrm{tot}}$ [p.p.] & 0{,}073 / 0{,}074 & zmierzone / model \\
+Próg alarmu $Q_{alarm} = Q_0 + 3\sigma_{tot}$ [\%] & 1{,}739 & model \\
+$f_{alarm}$ (wariant: próg = maks. QBER cykli) & 0{,}0164 (0{,}0110) & model \\
+Prawdopodobieństwo fałszywego alarmu na cykl & 0{,}00135 & model \\
+Informacja Ewy $I_E(f_{alarm})$ [bit/bit przesiany] & 0{,}0082 & model \\
+$\delta$ (kalibracja SKR do pomiaru) & 0{,}3809 & model \\
+$Q_{kal}$ / $f_{kal}$ (SKR skalibrowany = 0) & 4{,}931 / 0{,}1409 & model \\
+$Q_{SP}$ / $f_{SP}$ (Shor--Preskill = 0) & 11{,}003 / 0{,}3914 & model \\
+$Q(f=1)$ [\%] & 25{,}758 & model \\
+SKR skalibrowany przy $f = 0$ / $f_{alarm}$ [bit/s] & 450{,}7 / 389{,}2 & model \\
+Maks. opóźnienie wykrycia (odstęp cykli) & 11{,}1 min & zmierzone \\
+Bity tajne odrzucane przy wykryciu (śr. cykl) & 288\,829 & zmierzone \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Ochrona ramki 160 B (IEC 61850, 1 kHz) na tle limitu 3 ms: wymagana przepływność klucza QKD i czas wyczerpania zapasu 131\,264 B przy SKR urządzenia 423{,}1 bit/s.}
+\label{tab:h2_smartgrid}
+\begin{tabular}{lrrrrcrrrrr}
+\toprule
+Metoda & N & Mediana [$\mu$s] & p99 [$\mu$s] & p99 / limit [\%] & $<3$ ms & Ramka [B] & Klucz/ramkę [B] & Wym. SKR [kbit/s] & $\times$ SKR & Zapas [s] \\
+\midrule
+AES-256-GCM: szyfrowanie + tag (klucz sesji Hybrydy 2) & 10000 & 0{,}90 & 1{,}10 & 0{,}04 & tak & 176 & 0 & 0 & 0 & $\infty$ \\
+AES-256-GCM: nadawca + odbiorca (seal + open) & 10000 & 1{,}90 & 2{,}30 & 0{,}08 & tak & 176 & 0 & 0 & 0 & $\infty$ \\
+Nowy klucz QKD na ramkę (KMS + HKDF + AES-256-GCM seal + open) & 3000 & 29{,}30 & 41{,}70 & 1{,}39 & tak & 212 & 32 & 256 & 605 & 4{,}10 \\
+OTP na ramkę (XOR numpy, 160 B klucza QKD, nadawca + odbiorca) & 3000 & 2{,}50 & 2{,}90 & 0{,}10 & tak & 160 & 160 & 1\,280 & 3\,025 & 0{,}82 \\
+\bottomrule
+\end{tabular}
+\end{table}
