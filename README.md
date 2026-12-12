@@ -8,8 +8,6 @@
 
 # Wersja polska
 
-Symulacja i pomiary **Hybrydy 2** z pracy inżynierskiej *„Hybrydowe zabezpieczanie komunikacji krytycznej w zakresie integracji kwantowej dystrybucji klucza (QKD) z post-kwantową kryptografią klasyczną (PQC) dla utrzymania wysokiej przepustowości łączy”* (Politechnika Wrocławska, WPPT, 2026), podrozdział 7.4.
-
 Hybryda 2 łączy **kwantową dystrybucję klucza** (rzeczywisty klucz z systemu ID Quantique Clavis II, protokół BB84, światłowód 6,632 km) z **szybkim szyfrowaniem symetrycznym AES-256-GCM**. Nie używa algorytmów PQC. Projekt odpowiada na trzy pytania:
 
 1. **Wydajność:** czy klucze QKD dostarczane w tempie ok. 400 bit/s wystarczą do ochrony łączy rzędu Gb/s, jeśli wymienia się je okresowo w AES-256-GCM?
