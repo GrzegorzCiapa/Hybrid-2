@@ -31,13 +31,17 @@ SESSION_FIELDS = (
     "VISIBILITY_S3_RESULTS", "VISIBILITY_S4_RESULTS", "BOB_DETECTOR_COOL_TEMPERATURE",
 )
 
-# Wartosci kontrolne (sekcja 10 instrukcji) - wylacznie do asercji, nie jako wyniki.
+# Wartosci kontrolne sesji 2026-12-04 17:38:04 -> 19:03:31. Wylacznie do asercji, nie jako wyniki.
 CONTROL = {
     "cycles": 8,
     "sum_sifted_bits": 6_217_948,
     "sum_secret_bits": 2_310_633,
-    "skr_device_bps": (423.1, 0.1),
-    "qber_mean_pct": (1.53, 0.01),
+    "session_time_s": (5127.0, 0.0),
+    "skr_device_bps": (423.11, 0.05),
+    "skr_effective_bps": (450.68, 0.05),
+    "skr_sample_bps": (204.82, 0.05),
+    "qber_mean_pct": (1.5335, 0.001),
+    "qber_weighted_pct": (1.5155, 0.001),
 }
 
 
@@ -165,6 +169,17 @@ def select_paper_session(sessions: list[Session]) -> Session:
         problems.append(f"srednia SECRET_KEY_RATE {skr:.2f} bit/s poza {c['skr_device_bps']}")
     if abs(qber - c["qber_mean_pct"][0]) > c["qber_mean_pct"][1]:
         problems.append(f"sredni QBER {qber:.4f}% poza {c['qber_mean_pct']}")
+    session_s = (s.succeeded[-1].t_end - s.t_start).total_seconds()
+    if abs(session_s - c["session_time_s"][0]) > c["session_time_s"][1]:
+        problems.append(f"czas sesji {session_s:.1f} s poza {c['session_time_s']}")
+    skr_eff = secret / session_s
+    if abs(skr_eff - c["skr_effective_bps"][0]) > c["skr_effective_bps"][1]:
+        problems.append(f"SKR efektywny {skr_eff:.2f} bit/s poza {c['skr_effective_bps']}")
+    weights = [cyc.fields["SIFTING_BITS_AFTER_BB84"] for cyc in s.succeeded]
+    q_vals = [cyc.fields["PRIVACY_AMPLIFICATION_QBER"] for cyc in s.succeeded]
+    q_weighted = 100.0 * sum(qi * ni for qi, ni in zip(q_vals, weights)) / sum(weights)
+    if abs(q_weighted - c["qber_weighted_pct"][0]) > c["qber_weighted_pct"][1]:
+        problems.append(f"QBER wazony {q_weighted:.4f}% poza {c['qber_weighted_pct']}")
     if problems:
         raise SystemExit("Sesja z logu niezgodna z wartosciami kontrolnymi: " + "; ".join(problems))
     log.info("  wybrana sesja #%d: start %s, %d udanych cykli; sumy przesiane/tajne %d / %d - zgodne z kontrola",
@@ -294,16 +309,23 @@ def session_stats(s: Session, key_file_bits: int) -> dict:
         "calibration": calib,
         "key_file_bits": key_file_bits,
         "udzial_puli": key_file_bits / sum_secret,
+        "SKR_probka_plik_bps": key_file_bits / session_s,
     }
+    sample = stats["SKR_probka_plik_bps"]
+    exp_sample, tol_sample = CONTROL["skr_sample_bps"]
+    if abs(sample - exp_sample) > tol_sample:
+        raise SystemExit(f"SKR probki pliku {sample:.4f} bit/s poza {exp_sample} +/- {tol_sample}")
     log.info("  cykle %d | przesiane %d | tajne %d | QBER sr. %.3f%% (min %.3f, max %.3f, sigma %.3f p.p.)",
              stats["n_cycles"], stats["sum_sifted_bits"], stats["sum_secret_bits"], 100 * stats["qber_mean"],
              100 * stats["qber_min"], 100 * stats["qber_max"], 100 * stats["qber_std"])
     log.info("  f_EC sr. %.3f (wazony %.3f, cykle %.3f-%.3f) | r wazony %.4f (cykle %.3f-%.3f)",
              stats["f_EC_mean"], stats["f_EC_weighted"], f_ec.min(), f_ec.max(), stats["r_weighted"],
              r_frac.min(), r_frac.max())
-    log.info("  SKR urzadzenie %.1f bit/s (%d wartosci) | SKR efektywny %.1f bit/s (sesja %.0f s = %.1f min) | "
-             "R_sift %.1f bit/s | udzial puli %.4f", stats["SKR_urzadzenie_bps"], len(skr_dev),
-             stats["SKR_efektywny_bps"], session_s, session_s / 60, stats["R_sift_bps"], stats["udzial_puli"])
+    log.info("  SKR urzadzenie %.2f bit/s (%d wartosci) | SKR efektywny %.2f bit/s | SKR probka %.2f bit/s | "
+             "sesja %.0f s = %.2f min | R_sift %.1f bit/s | udzial puli %.4f",
+             stats["SKR_urzadzenie_bps"], len(skr_dev), stats["SKR_efektywny_bps"], stats["SKR_probka_plik_bps"],
+             session_s, session_s / 60, stats["R_sift_bps"], stats["udzial_puli"])
+    log.info("  QBER sredni %.4f%% | QBER wazony %.4f%%", 100 * stats["qber_mean"], 100 * stats["qber_weighted_mean"])
     log.info("  (wariant do ostatniego DISTILLATION_START: %.0f s, SKR efektywny %.1f bit/s)",
              session_s_to_last_start, stats["SKR_efektywny_to_last_start_bps"])
     return stats

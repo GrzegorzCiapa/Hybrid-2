@@ -2,19 +2,27 @@
 1,SHA-256 pliku klucza,True,66256bfa57ea3563...
 2,Rozmiar pliku klucza,True,131264 B = 4102 x 32 B
 3,Plik KeyID: unikalnosc i 8 cykli,True,"4102 wierszy, 4102 unikalnych, 0 duplikatow, bloki [187, 915, 449, 601, 561, 817, 378, 194]"
-4,Log Clavis: sesja z pracy,True,"8 cykli, przesiane 6217948, tajne 2310633, SKR 423.11 bit/s, QBER 1.534%"
+4,"Log Clavis: sesja 5127 s, 3 SKR, handshake",True,"8 cykli, sesja 5127 s, SKR 423.11 / 450.68 / 204.82 bit/s, QBER 1.5335% / 1.5155%, handshake 568/520 B"
 5,KME get_status,True,stored_key_count A/B = 4102/4102
 6,get_key + get_key_with_key_ids: te same bajty,True,"key_ID 3636a7d2-e7b0-5b33-9cb4-847004a84c2a (Clavis 0000000000000175), bajty 0-31 pliku"
 7,Ponowne pobranie tego samego key_ID,True,KeyAlreadyDeliveredError (HTTP 400)
 8,Nieznany key_ID,True,UnknownKeyIDError (HTTP 400)
 9,Rozmiar klucza != 256 bit,True,InvalidSizeError (HTTP 400)
 10,Wyczerpanie bufora (fail-closed),True,po 4102 kluczach: KeyExhaustedError (HTTP 503); kolejnosc = plik .bin: True; resetow 0
-11,Brak ponownego uzycia klucza,True,"lacze testowe: 7 key_ID, 7 unikalnych (= wydane przez KMS); kopia do wyczerpania: 4102 / 4102"
-12,Handshake TLS 1.3 PSK (psk_ke),True,binder + Finished x2 zweryfikowane; klucze ruchu klient == serwer; rozmiary zgodne z modelem sieci (520 B)
+11,Brak ponownego uzycia klucza,True,"lacze testowe: 8 key_ID, 8 unikalnych (= wydane przez KMS); kopia do wyczerpania: 4102 / 4102"
+12,"Handshake TLS 1.3 PSK (psk_ke, SHA-384 i SHA-256)",True,"binder + Finished x2; SHA-384 568 B, SHA-256 520 B; c_ap != s_ap; nonce duplicates 0"
 13,Binder odrzuca inny PSK,True,BinderVerificationError przy 1 zmienionym bicie PSK serwera
-14,AES-256-GCM z kluczem QKD,True,rekord 16 KB: round-trip OK; 1 bit szyfrogramu -> InvalidTag; klucz z innego key_ID -> InvalidTag
+14,AES-256-GCM z kluczem QKD,True,rekord 16 KiB: round-trip OK; 1 bit szyfrogramu -> InvalidTag; klucz z innego key_ID -> InvalidTag
 15,Nonce IV XOR seq,True,10000 unikalnych nonce IV^seq; po wymianie klucza seq = 0 (nonce = nowy IV)
-16,Determinizm HKDF,True,ten sam PSK i key_ID -> te same klucze; inny key_ID -> inne
+16,Determinizm HKDF,True,"SHA-384 Finished 48 B, SHA-256 Finished 32 B; ten sam PSK i key_ID -> te same klucze"
 17,Klucz ruchu != PSK,True,klucz ruchu != surowy PSK
 18,Monte Carlo Ewy zgodne z modelem,True,N_imp = 4000000: f=0 Q_MC 1.5211% vs Q0 1.5155% (99% CI +/- 0.0222); f=1 Q_MC 25.767% vs 25.758% (+/- 0.080)
-19,Model bufora: wyczerpanie sym. = analityczne,True,"10 Gb/s, 64 MB: sym. 221 s vs analit. 220.2 s; 1 Gb/s, 64 MB: sym. 2203 s vs analit. 2202.2 s; 10 Gb/s, 1 GB: sym. 3524 s vs analit. 3523.6 s (dt = 1 s)"
+19,Model bufora: wyczerpanie sym. = analityczne,True,"10 Gb/s, 64 MiB: sym. 221 s vs analit. 220.2 s; 1 Gb/s, 64 MiB: sym. 2203 s vs analit. 2202.2 s; 10 Gb/s, 1 GiB: sym. 3524 s vs analit. 3523.6 s (dt = 1 s)"
+20,"H2-HYB handshake L3/L5, bez ML-DSA i z ML-DSA",True,"L3/L5, bez ML-DSA i z ML-DSA; c_ap != s_ap; klucz aplikacji != handshake"
+21,Flip 1 bitu SS_QKD odrzuca binder,True,BinderVerificationError po flipie 1 bitu SS_QKD
+22,Flip 1 bitu ct ML-KEM odrzuca lot serwera,True,InvalidTag po flipie 1 bitu ct (implicit rejection)
+23,Flip 1 bitu ek lub key_ID odrzuca KeyConfirm,True,ek -> KeyConfirmError; key_ID -> KeyConfirmError
+24,"NonceAuditLog: handshake, 1000+1000 ramek, 5 epok",True,"duplicates=0, records=4010"
+25,"FAIL_CLOSED, FALLBACK_PQC i resynchronizacja",True,QBER QBERAlarmError (HTTP 503); fallback handshake PQC_ONLY_FALLBACK; wyczerpanie KeyExhaustedError (HTTP 503); rekey QBERAlarmError (HTTP 503); epoka PQC_ONLY_FALLBACK; resync key_ID d1f406c1-ba70-54f8-9fc8-45da7e2daaf4
+26,Zuzycie 32 B QKD + 96 B EQRNG na epoke,True,epoka 32 B QKD + 96 B EQRNG; handshake ML-DSA 128 B
+27,Zapas poczatkowy i bilans Odry 5 B_5q,True,"N_req 5969, 100% 1009/+3056, 50% 2061/-1457, Odra 216384 B, pokrycie 1.684x"

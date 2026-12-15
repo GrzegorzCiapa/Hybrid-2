@@ -1,84 +1,108 @@
 {
   "aes_bez_rotacji_Gbps": {
-    "wartosc": 48.94226132061927,
+    "wartosc": 48.749498267932466,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
-    "opis": "AES-256-GCM H2 bez rotacji"
+    "opis": "AES-256-GCM bez rotacji"
   },
-  "aes_co_64MB_Gbps": {
-    "wartosc": 47.75539374316187,
+  "aes_co_64MiB_Gbps": {
+    "wartosc": 46.420837505296014,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
-    "opis": "AES-256-GCM H2 z wymiana klucza QKD co 64 MB"
+    "opis": "AES-256-GCM, klucz QKD co 64 MiB"
   },
-  "spadek_co_64MB_pct": {
-    "wartosc": 2.425036247676149,
+  "spadek_co_64MiB_pct": {
+    "wartosc": 4.7767891883479185,
     "jednostka": "%",
     "zrodlo": "zmierzone",
-    "opis": "spadek przepustowosci przy wymianie co 64 MB wzgledem braku rotacji"
+    "opis": "spadek przepustowosci przy wymianie co 64 MiB wzgledem braku rotacji"
   },
-  "aes_co_16MB_Gbps": {
-    "wartosc": 48.148778009461665,
+  "aes_hyb768_co_64MiB_Gbps": {
+    "wartosc": 47.354284366021076,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
-    "opis": "AES-256-GCM H2 z wymiana klucza QKD co 16 MB"
+    "opis": "AES-256-GCM, QKD + ML-KEM-768 co 64 MiB"
   },
-  "aes_co_1MB_Gbps": {
-    "wartosc": 41.44929150606351,
+  "aes_co_16MiB_Gbps": {
+    "wartosc": 47.09538556008299,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
-    "opis": "AES-256-GCM H2 z wymiana klucza QKD co 1 MB"
+    "opis": "AES-256-GCM, klucz QKD co 16 MiB"
   },
-  "spadek_co_1MB_pct": {
-    "wartosc": 15.30981530556902,
+  "aes_co_1MiB_Gbps": {
+    "wartosc": 37.783796706670586,
+    "jednostka": "Gb/s",
+    "zrodlo": "zmierzone",
+    "opis": "AES-256-GCM, klucz QKD co 1 MiB"
+  },
+  "spadek_co_1MiB_pct": {
+    "wartosc": 22.493978299003636,
     "jednostka": "%",
     "zrodlo": "zmierzone",
-    "opis": "spadek przepustowosci przy wymianie co 1 MB wzgledem braku rotacji"
+    "opis": "spadek przepustowosci przy wymianie co 1 MiB wzgledem braku rotacji"
   },
-  "aes_co_256KB_Gbps": {
-    "wartosc": 29.402037388449397,
+  "aes_hyb768_co_1MiB_Gbps": {
+    "wartosc": 21.52790276030415,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
-    "opis": "AES-256-GCM H2 z wymiana klucza QKD co 256 KB"
+    "opis": "AES-256-GCM, QKD + ML-KEM-768 co 1 MiB"
   },
-  "aes_co_64KB_Gbps": {
-    "wartosc": 13.087007156925836,
+  "aes_co_256KiB_Gbps": {
+    "wartosc": 23.629075680737124,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
-    "opis": "AES-256-GCM H2 z wymiana klucza QKD co 64 KB"
+    "opis": "AES-256-GCM, klucz QKD co 256 KiB"
+  },
+  "aes_co_64KiB_Gbps": {
+    "wartosc": null,
+    "jednostka": "Gb/s",
+    "zrodlo": "zmierzone",
+    "opis": "AES-256-GCM, klucz QKD co 64 KiB"
   },
   "aes_H1_bez_rotacji_Gbps": {
-    "wartosc": 49.028299601149754,
+    "wartosc": 49.16186447933812,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone (Hybryda 1)",
     "opis": "AES-256-GCM H1 bez rotacji (ten sam laptop)"
   },
   "sesja_H2_mediana_us": {
-    "wartosc": 128.6,
+    "wartosc": 158.6,
     "jednostka": "us",
     "zrodlo": "zmierzone",
     "opis": "nawiazanie sesji TLS 1.3 PSK z kluczem QKD"
   },
+  "sesja_H2_QKD_mediana_us": {
+    "wartosc": 158.6,
+    "jednostka": "us",
+    "zrodlo": "zmierzone",
+    "opis": "H2-QKD, mediana total_ns"
+  },
+  "sesja_H2_HYB_L3_mediana_us": {
+    "wartosc": 330.25,
+    "jednostka": "us",
+    "zrodlo": "zmierzone",
+    "opis": "H2-HYB-L3, mediana total_ns"
+  },
   "sesja_A2_vs_H2_x": {
-    "wartosc": 2.0602643856920686,
+    "wartosc": 2.409205548549811,
     "jednostka": "x",
     "zrodlo": "zmierzone",
     "opis": "ile razy handshake A2 (H1) jest wolniejszy od sesji H2 (mediany)"
   },
   "sesja_D1_vs_H2_x": {
-    "wartosc": 3.3149300155520995,
+    "wartosc": 3.453026481715007,
     "jednostka": "x",
     "zrodlo": "zmierzone",
     "opis": "ile razy handshake D1 (H1) jest wolniejszy od sesji H2 (mediany)"
   },
   "sesja_D2_vs_H2_x": {
-    "wartosc": 4.359253499222396,
+    "wartosc": 4.346784363177806,
     "jednostka": "x",
     "zrodlo": "zmierzone",
     "opis": "ile razy handshake D2 (H1) jest wolniejszy od sesji H2 (mediany)"
   },
   "rekey_from_qkd_us": {
-    "wartosc": 28.2,
+    "wartosc": 44.2,
     "jednostka": "us",
     "zrodlo": "zmierzone",
     "opis": "wymiana klucza z bufora KMS (obie strony)"
@@ -90,64 +114,82 @@
     "opis": "OTP XOR numpy na pelnej puli QKD"
   },
   "start_H2_B": {
-    "wartosc": 520.0,
+    "wartosc": 568.0,
     "jednostka": "B",
     "zrodlo": "model",
     "opis": "rozmiar nawiazania sesji H2 (psk_ke)"
   },
   "start_A2_B": {
-    "wartosc": 673.984375,
+    "wartosc": 705.998,
     "jednostka": "B",
     "zrodlo": "model (Hybryda 1)",
     "opis": "rozmiar handshake A2, scenariusz I"
   },
   "goodput_100MB_H2_Mbps": {
-    "wartosc": 958.2442764589788,
+    "wartosc": 958.2110187413496,
     "jednostka": "Mb/s",
     "zrodlo": "model",
-    "opis": "goodput 100 MB, 1 Gb/s, RTT 2 ms"
+    "opis": "goodput 100 MiB, 1 Gb/s, RTT 2 ms, H2-QKD"
   },
   "goodput_100MB_A2_Mbps": {
-    "wartosc": 958.0937005331451,
+    "wartosc": 957.9294714808373,
     "jednostka": "Mb/s",
-    "zrodlo": "model (Hybryda 1)",
-    "opis": "goodput 100 MB, 1 Gb/s, RTT 2 ms"
+    "zrodlo": "model",
+    "opis": "goodput 100 MiB, 1 Gb/s, RTT 2 ms, A2 z tego przebiegu"
   },
   "narzut_100MB_vs_A2_pct": {
-    "wartosc": -0.01571373078168167,
+    "wartosc": -0.029382594752677016,
     "jednostka": "%",
     "zrodlo": "model",
-    "opis": "narzut TTLB H2 wzgledem A2 dla 100 MB"
+    "opis": "narzut TTLB H2-QKD wzgledem A2 dla 100 MiB"
   },
-  "KLR_64MB": {
+  "start_H2_HYB_L3_B": {
+    "wartosc": 2840.0,
+    "jednostka": "B",
+    "zrodlo": "model",
+    "opis": "rozmiar handshake H2-HYB-L3, scenariusz I"
+  },
+  "goodput_100MiB_H2HYB_Mbps": {
+    "wartosc": 958.0029411573582,
+    "jednostka": "Mb/s",
+    "zrodlo": "model",
+    "opis": "goodput 100 MiB, 1 Gb/s, RTT 2 ms, H2-HYB-L3"
+  },
+  "narzut_100MiB_H2HYB_vs_A2_pct": {
+    "wartosc": -0.007669044985633286,
+    "jednostka": "%",
+    "zrodlo": "model",
+    "opis": "narzut TTLB H2-HYB-L3 wzgledem A2 dla 100 MiB"
+  },
+  "KLR_64MiB": {
     "wartosc": 2097152.0,
     "jednostka": ":1",
     "zrodlo": "model",
-    "opis": "dzwignia klucza przy wymianie co 64 MB"
+    "opis": "dzwignia klucza przy wymianie co 64 MiB"
   },
-  "R_max_64MB_Gbps": {
+  "R_max_64MiB_Gbps": {
     "wartosc": 0.8873231804575328,
     "jednostka": "Gb/s",
     "zrodlo": "model",
-    "opis": "maks. szybkosc lacza, przy ktorej QKD nadaza (V = 64 MB, SKR urzadzenia)"
+    "opis": "maks. szybkosc lacza, przy ktorej QKD nadaza (V = 64 MiB, SKR urzadzenia)"
   },
-  "KLR_1GB": {
+  "KLR_1GiB": {
     "wartosc": 33554432.0,
     "jednostka": ":1",
     "zrodlo": "model",
-    "opis": "dzwignia klucza przy wymianie co 1 GB"
+    "opis": "dzwignia klucza przy wymianie co 1 GiB"
   },
-  "R_max_1GB_Gbps": {
+  "R_max_1GiB_Gbps": {
     "wartosc": 14.197170887320524,
     "jednostka": "Gb/s",
     "zrodlo": "model",
-    "opis": "maks. szybkosc lacza, przy ktorej QKD nadaza (V = 1 GB, SKR urzadzenia)"
+    "opis": "maks. szybkosc lacza, przy ktorej QKD nadaza (V = 1 GiB, SKR urzadzenia)"
   },
-  "wolumen_1GB_B": {
+  "wolumen_1GiB_B": {
     "wartosc": 4404488962048.0,
     "jednostka": "B",
     "zrodlo": "model",
-    "opis": "wolumen chroniony 4102 kluczami przy wymianie co 1 GB"
+    "opis": "wolumen chroniony 4102 kluczami przy wymianie co 1 GiB"
   },
   "delta_T_min_s": {
     "wartosc": 0.6050455164748112,
@@ -209,52 +251,327 @@
     "zrodlo": "zmierzone",
     "opis": "maks. opoznienie wykrycia = sredni odstep cykli"
   },
-  "T_wyczerp_1Gbps_1GB_od_startu_h": {
+  "T_wyczerp_1Gbps_1GiB_od_startu_h": {
     "wartosc": null,
     "jednostka": "h",
     "zrodlo": "symulacja",
-    "opis": "wyczerpanie bufora KMS (1 Gb/s, 1 GB, atak w 2.0 h); brak = nie w horyzoncie"
+    "opis": "wyczerpanie bufora KMS (1 Gb/s, 1 GiB, atak w 2.0 h); brak = nie w horyzoncie"
   },
-  "T_wyczerp_1Gbps_1GB_od_ataku_min": {
+  "T_wyczerp_1Gbps_1GiB_od_ataku_min": {
     "wartosc": null,
     "jednostka": "min",
     "zrodlo": "symulacja",
-    "opis": "czas pracy na zapasie po ataku (1 Gb/s, 1 GB); brak = przed atakiem lub nie w horyzoncie"
+    "opis": "czas pracy na zapasie po ataku (1 Gb/s, 1 GiB); brak = przed atakiem lub nie w horyzoncie"
   },
-  "T_wyczerp_10Gbps_1GB_od_startu_h": {
+  "T_wyczerp_10Gbps_1GiB_od_startu_h": {
     "wartosc": 3.8713888888888888,
     "jednostka": "h",
     "zrodlo": "symulacja",
-    "opis": "wyczerpanie bufora KMS (10 Gb/s, 1 GB, atak w 2.0 h); brak = nie w horyzoncie"
+    "opis": "wyczerpanie bufora KMS (10 Gb/s, 1 GiB, atak w 2.0 h); brak = nie w horyzoncie"
   },
-  "T_wyczerp_10Gbps_1GB_od_ataku_min": {
+  "T_wyczerp_10Gbps_1GiB_od_ataku_min": {
     "wartosc": 112.28333333333333,
     "jednostka": "min",
     "zrodlo": "symulacja",
-    "opis": "czas pracy na zapasie po ataku (10 Gb/s, 1 GB); brak = przed atakiem lub nie w horyzoncie"
+    "opis": "czas pracy na zapasie po ataku (10 Gb/s, 1 GiB); brak = przed atakiem lub nie w horyzoncie"
   },
-  "T_wyczerp_1Gbps_64MB_od_startu_h": {
+  "T_wyczerp_1Gbps_64MiB_od_startu_h": {
     "wartosc": 2.419722222222222,
     "jednostka": "h",
     "zrodlo": "symulacja",
-    "opis": "wyczerpanie bufora KMS (1 Gb/s, 64 MB, atak w 2.0 h); brak = nie w horyzoncie"
+    "opis": "wyczerpanie bufora KMS (1 Gb/s, 64 MiB, atak w 2.0 h); brak = nie w horyzoncie"
   },
-  "T_wyczerp_1Gbps_64MB_od_ataku_min": {
+  "T_wyczerp_1Gbps_64MiB_od_ataku_min": {
     "wartosc": 25.183333333333334,
     "jednostka": "min",
     "zrodlo": "symulacja",
-    "opis": "czas pracy na zapasie po ataku (1 Gb/s, 64 MB); brak = przed atakiem lub nie w horyzoncie"
+    "opis": "czas pracy na zapasie po ataku (1 Gb/s, 64 MiB); brak = przed atakiem lub nie w horyzoncie"
   },
-  "T_wyczerp_10Gbps_64MB_od_startu_h": {
+  "T_wyczerp_10Gbps_64MiB_od_startu_h": {
     "wartosc": 0.06138888888888889,
     "jednostka": "h",
     "zrodlo": "symulacja",
-    "opis": "wyczerpanie bufora KMS (10 Gb/s, 64 MB, atak w 2.0 h); brak = nie w horyzoncie"
+    "opis": "wyczerpanie bufora KMS (10 Gb/s, 64 MiB, atak w 2.0 h); brak = nie w horyzoncie"
   },
-  "T_wyczerp_10Gbps_64MB_od_ataku_min": {
+  "T_wyczerp_10Gbps_64MiB_od_ataku_min": {
     "wartosc": null,
     "jednostka": "min",
     "zrodlo": "symulacja",
-    "opis": "czas pracy na zapasie po ataku (10 Gb/s, 64 MB); brak = przed atakiem lub nie w horyzoncie"
-  }
+    "opis": "czas pracy na zapasie po ataku (10 Gb/s, 64 MiB); brak = przed atakiem lub nie w horyzoncie"
+  },
+  "zapas_100": {
+    "wartosc": 1009.0,
+    "jednostka": "porcji",
+    "zrodlo": "model",
+    "opis": "zapas poczatkowy QKD przy 100% materialu"
+  },
+  "saldo_100": {
+    "wartosc": 3056.0,
+    "jednostka": "porcji",
+    "zrodlo": "model",
+    "opis": "saldo koncowe QKD przy 100% materialu"
+  },
+  "zapas_50": {
+    "wartosc": 2061.0,
+    "jednostka": "porcji",
+    "zrodlo": "model",
+    "opis": "zapas poczatkowy QKD przy 50% materialu"
+  },
+  "saldo_50": {
+    "wartosc": -1457.0,
+    "jednostka": "porcji",
+    "zrodlo": "model",
+    "opis": "saldo koncowe QKD przy 50% materialu"
+  },
+  "odra_wall_bps": {
+    "wartosc": 1505.8168564444716,
+    "jednostka": "bit/s",
+    "zrodlo": "zmierzone",
+    "opis": "Odra 5 B_5q, czas rzeczywisty kampanii"
+  },
+  "odra_pokrycie": {
+    "wartosc": 1.6842276438006594,
+    "jednostka": "x",
+    "zrodlo": "model",
+    "opis": "pokrycie 894,07 bit/s przez czas rzeczywisty B_5q"
+  },
+  "nonce_duplicates": {
+    "wartosc": 0.0,
+    "jednostka": "",
+    "zrodlo": "weryfikacja",
+    "opis": "NonceAuditLog.duplicates, test 24"
+  },
+  "regime_summary": {
+    "pytanie": "Dla jakich rozmiarów transferu i parametrów łącza decyduje koszt uzgadniania klucza i sieci, a dla jakich dostępność materiału kluczowego i odstępy między dostawami.",
+    "odpowiedz": "Koszt uzgadniania klucza i narzut sieci decydują przy krótkich transferach. Dla H2-HYB-L3 na łączu 1 Gb/s (RTT 2 ms) udział handshake w TTLB wynosi 68,4% przy 1 KiB i 0,5% przy 100 MiB: przy 1 KiB o czasie decyduje zestaw i RTT, przy 100 MiB czas przesyłu danych. Dostępność materiału kluczowego i odstępy między dostawami decydują, gdy każda epoka bierze 32 B QKD i 96 B ML-KEM. Przy 10 Gb/s i 1 GiB zapotrzebowanie QKD to 298,02 bit/s wobec SKR_efektywny 450,68 bit/s (100%, gardło BRAK) oraz 225,34 bit/s (50%, gardło QKD). Nawet gdy średnia 100% nadąża, saldo bez zapasu schodzi do -1 009 porcji w t = 1 188 s i kończy się na +3 056; przy 50% minimum to -2 061, koniec -1 457. ML-KEM (894,07 bit/s) pokrywa Odra 5 B_5q w czasie rzeczywistym (1 505,82 bit/s, 1,684×).",
+    "przyklady_ttlb": [
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "1 Mb/s (RTT 20 ms)",
+        "rozmiar": "1 KiB",
+        "udzial_handshake_w_TTLB_pct": 69.15874035471535,
+        "rezim": "uzgadnianie klucza i siec",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "1 Mb/s (RTT 20 ms)",
+        "rozmiar": "1 MiB",
+        "udzial_handshake_w_TTLB_pct": 0.7381891697925745,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "1 Mb/s (RTT 20 ms)",
+        "rozmiar": "100 MiB",
+        "udzial_handshake_w_TTLB_pct": 0.0074535245332062955,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "100 Mb/s (RTT 10 ms)",
+        "rozmiar": "1 KiB",
+        "udzial_handshake_w_TTLB_pct": 67.09776812115159,
+        "rezim": "uzgadnianie klucza i siec",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "100 Mb/s (RTT 10 ms)",
+        "rozmiar": "1 MiB",
+        "udzial_handshake_w_TTLB_pct": 14.812277724023616,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "100 Mb/s (RTT 10 ms)",
+        "rozmiar": "100 MiB",
+        "udzial_handshake_w_TTLB_pct": 0.236914119266658,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "1 Gb/s (RTT 2 ms)",
+        "rozmiar": "1 KiB",
+        "udzial_handshake_w_TTLB_pct": 68.4314384330006,
+        "rezim": "uzgadnianie klucza i siec",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "1 Gb/s (RTT 2 ms)",
+        "rozmiar": "1 MiB",
+        "udzial_handshake_w_TTLB_pct": 20.476594771328504,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "1 Gb/s (RTT 2 ms)",
+        "rozmiar": "100 MiB",
+        "udzial_handshake_w_TTLB_pct": 0.4972677596252474,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "10 Gb/s (RTT 1 ms)",
+        "rozmiar": "1 KiB",
+        "udzial_handshake_w_TTLB_pct": 69.97560655725117,
+        "rezim": "uzgadnianie klucza i siec",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "10 Gb/s (RTT 1 ms)",
+        "rozmiar": "1 MiB",
+        "udzial_handshake_w_TTLB_pct": 24.71112041839736,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      },
+      {
+        "zestaw": "H2-HYB-L3",
+        "lacze": "10 Gb/s (RTT 1 ms)",
+        "rozmiar": "100 MiB",
+        "udzial_handshake_w_TTLB_pct": 2.4526143839985055,
+        "rezim": "transfer danych",
+        "zrodlo": "model"
+      }
+    ],
+    "waskie_gardla": [
+      {
+        "lacze": "1 Gb/s",
+        "V": "64 MiB",
+        "gardlo_100": "QKD",
+        "gardlo_50": "QKD",
+        "qkd_bit_s": 476.837158203125,
+        "mlkem_bit_s": 1430.511474609375,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "1 Gb/s",
+        "V": "256 MiB",
+        "gardlo_100": "BRAK",
+        "gardlo_50": "BRAK",
+        "qkd_bit_s": 119.20928955078125,
+        "mlkem_bit_s": 357.62786865234375,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "1 Gb/s",
+        "V": "1 GiB",
+        "gardlo_100": "BRAK",
+        "gardlo_50": "BRAK",
+        "qkd_bit_s": 29.802322387695312,
+        "mlkem_bit_s": 89.40696716308594,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "10 Gb/s",
+        "V": "64 MiB",
+        "gardlo_100": "OBA",
+        "gardlo_50": "OBA",
+        "qkd_bit_s": 4768.37158203125,
+        "mlkem_bit_s": 14305.11474609375,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "10 Gb/s",
+        "V": "256 MiB",
+        "gardlo_100": "OBA",
+        "gardlo_50": "OBA",
+        "qkd_bit_s": 1192.0928955078125,
+        "mlkem_bit_s": 3576.2786865234375,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "10 Gb/s",
+        "V": "1 GiB",
+        "gardlo_100": "BRAK",
+        "gardlo_50": "QKD",
+        "qkd_bit_s": 298.0232238769531,
+        "mlkem_bit_s": 894.0696716308594,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "100 Gb/s",
+        "V": "64 MiB",
+        "gardlo_100": "OBA",
+        "gardlo_50": "OBA",
+        "qkd_bit_s": 47683.7158203125,
+        "mlkem_bit_s": 143051.1474609375,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "100 Gb/s",
+        "V": "256 MiB",
+        "gardlo_100": "OBA",
+        "gardlo_50": "OBA",
+        "qkd_bit_s": 11920.928955078125,
+        "mlkem_bit_s": 35762.786865234375,
+        "zrodlo": "model"
+      },
+      {
+        "lacze": "100 Gb/s",
+        "V": "1 GiB",
+        "gardlo_100": "OBA",
+        "gardlo_50": "OBA",
+        "qkd_bit_s": 2980.2322387695312,
+        "mlkem_bit_s": 8940.696716308594,
+        "zrodlo": "model"
+      }
+    ],
+    "zrodlo": "model"
+  },
+  "resety": {
+    "kms": {
+      "liczba": 9,
+      "powody": {
+        "benchmark M1 H2-HYB-L3+DSA": 1,
+        "benchmark M1 rekey_hybrid L5": 1,
+        "benchmark M2 QKD + ML-KEM-1024": 2,
+        "benchmark M2 QKD (Clavis II)": 1,
+        "benchmark M2 QKD + ML-KEM-768": 2,
+        "benchmark M4 klucz QKD na ramke": 1,
+        "benchmark M4 QKD+ML-KEM na ramke": 1
+      },
+      "zrodlo": "zmierzone"
+    },
+    "otp_qkd": {
+      "liczba": 1054,
+      "powody": {
+        "benchmark OTP M3 (QKD Clavis II, 131264 B)": 1050,
+        "benchmark M4 OTP na ramke": 4
+      },
+      "zrodlo": "zmierzone"
+    },
+    "eqrng": {
+      "liczba": 19,
+      "powody": {
+        "benchmark M1 H1-MLKEM-L5": 1,
+        "benchmark M1 H2-HYB-L5": 1,
+        "benchmark M1 H2-HYB-L5+DSA": 1,
+        "benchmark M1 rekey_hybrid L3": 1,
+        "benchmark M1 rekey_hybrid L5": 1,
+        "benchmark M2 ML-KEM-768": 4,
+        "benchmark M2 QKD + ML-KEM-1024": 4,
+        "benchmark M2 QKD + ML-KEM-768": 3,
+        "benchmark M4 ML-KEM-768 na ramke": 2,
+        "benchmark M4 QKD+ML-KEM na ramke": 1
+      },
+      "zrodlo": "zmierzone"
+    }
+  },
+  "zastrzezenia_metodyczne": [
+    "Bilans 10 Gb/s / 1 GiB (298,02 i 894,07 bit/s) dotyczy modelu jednego kierunku bez kosztu podpisu (pełna sesja z ML-DSA lub łącze dwukierunkowe wymaga większego poboru).",
+    "Zapas początkowy (1009 / 2061) zakłada dostępność materiału z chwilą destylacji (dziennik Clavisa nie rejestruje czasu udostępnienia w KMS).",
+    "session.py to model kosztu operacji inspirowany TLS 1.3 (RFC 8446) z uproszczonym zapisem komunikatów i bez walidacji łańcucha certyfikatów X.509; rotacja epok nie jest standardowym KeyUpdate TLS 1.3.",
+    "Pomiar Smart Grid bada wyłącznie koszt lokalny (całą drogę ramki w sieci należy zbadać osobno).",
+    "Kolejność czasów CPU (na przykład A2 wobec H1 i H2-HYB) zależy od środowiska uruchomieniowego (system operacyjny, kompilacja bibliotek).",
+    "Zapisane klucze z Clavisa II i pule z Odry 5 są w tym badaniu traktowane wyłącznie jako jawne dane testowe."
+  ]
 }

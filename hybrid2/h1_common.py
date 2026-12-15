@@ -1,7 +1,7 @@
-"""Kod przeniesiony z Hybrydy 1 (pakiet `hybrid1`) bez zmian logiki.
+"""Pomocnicze funkcje pomiarowe i prymitywy TLS przeniesione z Hybrydy 1.
 
-Pakiet `hybrid1` nie jest importowany bezposrednio: jego `crypto_schemes.py` importuje `oqs` (liboqs),
-ktory w Hybrydzie 2 nie jest potrzebny. Usunieto wylacznie importy `oqs` / `hybrid1.*`.
+Pakiet `hybrid1` nie jest importowany: `crypto_schemes.py` wymaga `oqs`, ktorego ten modul nie uzywa.
+Harmonogram kluczy domyslnie uzywa SHA-384 (`TLS_AES_256_GCM_SHA384`); SHA-256 jest jawnym `hash_alg`.
 """
 
 from __future__ import annotations
@@ -14,7 +14,9 @@ import json
 import logging
 import math
 import platform
+import re
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -98,23 +100,47 @@ def summarize(ns: np.ndarray) -> dict:
         "std_us": float(us.std(ddof=1)) if us.size > 1 else 0.0,
         "p95_us": float(np.percentile(us, 95)),
         "p99_us": float(np.percentile(us, 99)),
+        "p99_9_us": float(np.percentile(us, 99.9)),
         "min_us": float(us.min()),
         "max_us": float(us.max()),
         "mean_ms": float(us.mean() / 1e3),
         "median_ms": float(np.median(us) / 1e3),
         "p95_ms": float(np.percentile(us, 95) / 1e3),
         "p99_ms": float(np.percentile(us, 99) / 1e3),
+        "p99_9_ms": float(np.percentile(us, 99.9) / 1e3),
+        "max_ms": float(us.max() / 1e3),
+        "source": "measured",
     }
 
 
 # Źródło: Hybryda 1/hybrid1/benchmarks.py (bez zmian)
+@contextmanager
+def quiet_measurement_window():
+    """Na czas okna perf_counter podnosi poziom plikow logu do WARNING.
+
+    Powtorne resety buforow zapisuja sie przez log.debug, ale wolaja je haki `before`
+    zanim wystartuje stoper. Ten kontekst ich nie obejmuje i w finally wraca DEBUG.
+    """
+    touched = []
+    for handler in logging.getLogger().handlers:
+        if isinstance(handler, logging.FileHandler) and handler.level < logging.WARNING:
+            touched.append((handler, handler.level))
+            handler.setLevel(logging.WARNING)
+    try:
+        yield
+    finally:
+        for handler, level in touched:
+            handler.setLevel(level)
+
+
 def measure_ns(fn: Callable[[], object], n: int, warmup: int,
                before: Callable[[], None] | None = None) -> np.ndarray:
     """Czas pojedynczego wywolania fn (perf_counter_ns); `before` wykonywane poza oknem pomiaru."""
     for _ in range(warmup):
         if before:
             before()
-        fn()
+        with quiet_measurement_window():
+            fn()
     out = np.empty(n, dtype=np.int64)
     pc = time.perf_counter_ns
     gc_was = gc.isenabled()
@@ -124,9 +150,10 @@ def measure_ns(fn: Callable[[], object], n: int, warmup: int,
         for i in range(n):
             if before:
                 before()
-            t0 = pc()
-            fn()
-            out[i] = pc() - t0
+            with quiet_measurement_window():
+                t0 = pc()
+                fn()
+                out[i] = pc() - t0
     finally:
         if gc_was:
             gc.enable()
@@ -137,23 +164,42 @@ def measure_ns(fn: Callable[[], object], n: int, warmup: int,
 # Hybryda 1/hybrid1/crypto_schemes.py
 # =====================================================================================================
 
-# Źródło: Hybryda 1/hybrid1/crypto_schemes.py (bez zmian)
 _SHA256 = hashes.SHA256()
+_SHA384 = hashes.SHA384()
 
 
-# Źródło: Hybryda 1/hybrid1/crypto_schemes.py (bez zmian)
-def hkdf_expand_label(secret: bytes, label: bytes, context: bytes, length: int) -> bytes:
+def resolve_hash(hash_alg=None):
+    """Canonical SHA-384 (default) or SHA-256. Accepts a name or a cryptography hash object."""
+    if hash_alg is None:
+        return _SHA384
+    if isinstance(hash_alg, str):
+        key = hash_alg.lower().replace("-", "").replace("_", "")
+        if key == "sha384":
+            return _SHA384
+        if key == "sha256":
+            return _SHA256
+        raise ValueError(f"nieobslugiwany skrot: {hash_alg}")
+    name = getattr(hash_alg, "name", "")
+    if name == "sha384":
+        return _SHA384
+    if name == "sha256":
+        return _SHA256
+    raise ValueError(f"nieobslugiwany skrot: {name or type(hash_alg).__name__}")
+
+
+def hashlib_for(hash_alg):
+    alg = resolve_hash(hash_alg)
+    return alg, getattr(hashlib, alg.name)
+
+
+def hkdf_expand_label(secret: bytes, label: bytes, context: bytes, length: int, hash_alg=None) -> bytes:
+    """HKDF-Expand-Label (RFC 8446 7.1). `hash_alg` defaults to SHA-384; pass `_SHA256` for the old schedule."""
+    alg = resolve_hash(hash_alg)
     full = b"tls13 " + label
     info = length.to_bytes(2, "big") + bytes([len(full)]) + full + bytes([len(context)]) + context
-    return HKDFExpand(_SHA256, length, info).derive(secret)
+    return HKDFExpand(alg, length, info).derive(secret)
 
 
-# Źródło: Hybryda 1/hybrid1/crypto_schemes.py (bez zmian)
-_EARLY_SECRET = HKDF.extract(_SHA256, b"\x00" * 32, b"\x00" * 32)
-_DERIVED_SALT = hkdf_expand_label(_EARLY_SECRET, b"derived", hashlib.sha256(b"").digest(), 32)
-
-
-# Źródło: Hybryda 1/hybrid1/crypto_schemes.py (bez zmian)
 @dataclass(frozen=True)
 class TrafficKeys:
     key: bytes
@@ -161,37 +207,62 @@ class TrafficKeys:
     finished_key: bytes
 
 
-# Źródło: Hybryda 1/hybrid1/crypto_schemes.py (bez zmian)
 def tls13_traffic_keys(shared_secret: bytes, transcript_hash: bytes,
-                       label: bytes = b"s hs traffic") -> TrafficKeys:
-    """HKDF-SHA256: wspolny sekret (dowolnej dlugosci, np. ss_ML-KEM || ss_X25519) -> klucz i IV AES-256-GCM."""
-    handshake_secret = HKDF.extract(_SHA256, _DERIVED_SALT, shared_secret)
-    traffic = hkdf_expand_label(handshake_secret, label, transcript_hash, 32)
+                       label: bytes = b"s hs traffic", hash_alg=None) -> TrafficKeys:
+    """HKDF (default SHA-384): shared secret -> AES-256-GCM key, IV and Finished key of length Hash.length."""
+    alg, fn = hashlib_for(hash_alg)
+    length = alg.digest_size
+    early = HKDF.extract(alg, b"\x00" * length, b"\x00" * length)
+    derived = hkdf_expand_label(early, b"derived", fn(b"").digest(), length, alg)
+    handshake_secret = HKDF.extract(alg, derived, shared_secret)
+    traffic = hkdf_expand_label(handshake_secret, label, transcript_hash, length, alg)
     return TrafficKeys(
-        key=hkdf_expand_label(traffic, b"key", b"", 32),
-        iv=hkdf_expand_label(traffic, b"iv", b"", 12),
-        finished_key=hkdf_expand_label(traffic, b"finished", b"", 32),
+        key=hkdf_expand_label(traffic, b"key", b"", 32, alg),
+        iv=hkdf_expand_label(traffic, b"iv", b"", 12, alg),
+        finished_key=hkdf_expand_label(traffic, b"finished", b"", length, alg),
     )
 
 
-# Źródło: Hybryda 1/hybrid1/crypto_schemes.py (bez zmian)
+class NonceAuditLog:
+    """Pairs (SHA-256(key), nonce) passed to RecordProtector.seal. `duplicates` counts reuse."""
+
+    def __init__(self) -> None:
+        self._seen: set[tuple[bytes, bytes]] = set()
+        self.duplicates = 0
+        self.records = 0
+
+    def observe(self, key: bytes, nonce: bytes) -> None:
+        token = (hashlib.sha256(key).digest(), bytes(nonce))
+        self.records += 1
+        if token in self._seen:
+            self.duplicates += 1
+            log.error("powtorzenie pary (klucz, nonce) w AES-GCM (rekord %d)", self.records)
+        else:
+            self._seen.add(token)
+
+
 class RecordProtector:
-    """AES-256-GCM z nonce = IV XOR numer sekwencyjny (bez zuzycia entropii na nonce)."""
+    """AES-256-GCM, nonce = IV XOR sequence number (RFC 8446 5.3). One direction per instance."""
 
     MAX_SEQ = 2 ** 64 - 1
 
-    def __init__(self, keys: TrafficKeys):
+    def __init__(self, keys: TrafficKeys, audit: NonceAuditLog | None = None):
+        self.keys = keys
+        self.audit = audit
         self.aead = AESGCM(keys.key)
         self._iv = int.from_bytes(keys.iv, "big")
         self.seq = 0
 
     def nonce(self, seq: int) -> bytes:
-        if seq > self.MAX_SEQ:
-            raise OverflowError("wyczerpany licznik rekordow - wymagany rekeying")
+        if seq < 0 or seq > self.MAX_SEQ:
+            raise OverflowError("wyczerpany lub niepoprawny licznik rekordow - wymagany rekeying")
         return (self._iv ^ seq).to_bytes(12, "big")
 
     def seal(self, plaintext: bytes, aad: bytes = b"") -> bytes:
-        ct = self.aead.encrypt(self.nonce(self.seq), plaintext, aad)
+        nonce = self.nonce(self.seq)
+        if self.audit is not None:
+            self.audit.observe(self.keys.key, nonce)
+        ct = self.aead.encrypt(nonce, plaintext, aad)
         self.seq += 1
         return ct
 
@@ -257,7 +328,7 @@ TLS_ASSUMPTIONS = {
     "server_hello_base_B": 88,
     "change_cipher_spec_B": 6,
     "encrypted_extensions_B": 16,
-    "finished_body_B": 32,
+    "finished_body_B": 48,  # TLS_AES_256_GCM_SHA384 -> HMAC-SHA384 (48 B); jak w Hybrydzie 1
     "certificate_verify_framing_B": 4,
     "cached_certificate_ref_B": 40,
     "certificate_msg_framing_B": 4,
@@ -269,23 +340,36 @@ TLS_ASSUMPTIONS = {
     "mss_B": MSS,
     "initcwnd_segments": INITCWND_SEG,
     "rto_min_s": RTO_MIN_S,
+    "rtt_timeline": {
+        "step_1_tcp_3whs_rtt": 1.0,
+        "step_2_tls13_hello_and_server_flight_rtt": "1.0 + extra_rtt (gdy lot serwera > initcwnd = 14 600 B)",
+        "step_3_client_finished_and_request_rtt": (
+            "1.0 RTT w transfer_time_s (0.5 RTT wyslanie Finished+Request + 0.5 RTT odbior pierwszego okna danych); "
+            "lacznie bez przekroczenia initcwnd: 3.0 RTT od SYN do odbioru pierwszego okna odpowiedzi "
+            "(2.5 RTT do rozpoczecia nadawania odpowiedzi przez serwer przy piggybackingu Request z ClientFinished)."
+        ),
+    },
+    "loss_models": {
+        "handshake_only": (
+            "Wariant referencyjny (porownywalny z ocena promotora): kara oczekiwana P_loss * max(RTO_min, 2*RTT) "
+            "naliczana wylacznie dla segmentow handshake; faza danych bez strat."
+        ),
+        "handshake_plus_padhye_data_loss": (
+            "Wariant realistyczny dla p > 0: faza danych ograniczona stacjonarna przepustowoscia TCP Reno/Padhye "
+            "(SIGCOMM '98, z uwzglednieniem timeoutow RTO_min)."
+        ),
+    },
     "notes": [
         "Scenariusz I: ClientHello/ServerHello z udzialami KEM, EncryptedExtensions, odwolanie do "
-        "zbuforowanego certyfikatu (RFC 7924, 40 B), CertificateVerify (1 podpis), Finished x2.",
-        "Scenariusz II: prywatne PKI komunikacji krytycznej (bez WebPKI Certificate Transparency, brak "
-        "SCT): komunikat Certificate z lancuchem leaf + intermediate, czyli 2 klucze publiczne SPKI i "
-        "2 podpisy X.509, plus CertificateVerify - lacznie 3 podpisy. Dla ML-DSA-65 daje to ok. 14-19 KB, "
-        "zgodnie z zakresem z literatury.",
-        "Wszystkie podpisy w lancuchu (X.509) wykonane algorytmem podpisu danego wariantu; klient "
-        "weryfikuje 2 podpisy X.509 ponad zmierzony handshake (kotwica zaufania zainstalowana lokalnie).",
-        "Pole bazowe TBS (DN, waznosc, rozszerzenia) kalibrowane na typowym certyfikacie X.509 v3.",
-        "Liczba segmentow TCP: suma osobnych lotow (ClientHello, lot serwera, Finished klienta) - "
-        "loty nie moga dzielic segmentu.",
-        "Czas nadawania: dokladna liczba bajtow na lacze (ostatni segment nie jest dopelniany do MTU).",
-        "Strata segmentu w handshake: oczekiwana kara P_loss * RTO_min (brak duplikatow ACK przy "
-        "krotkich lotach); w fazie danych straty pominieto (identyczne dla wszystkich wariantow).",
-        "Faza danych: zadanie + odpowiedz (1 RTT), TCP slow start od initcwnd do BDP, "
-        "rekordy TLS 16 KB (+22 B), naglowki TCP/IP 40 B na segment.",
+        "zbuforowanego certyfikatu (RFC 7924, 40 B), CertificateVerify (1 podpis), Finished x2 (SHA-384, 48 B).",
+        "Scenariusz II: prywatne PKI komunikacji krytycznej — komunikat Certificate zawiera lancuch "
+        "X.509 v3 (leaf + intermediate) oraz czas weryfikacji 2 certyfikatow.",
+        "Liczba segmentow TCP: suma osobnych lotow (ClientHello, lot serwera, Finished klienta).",
+        "finished_body_B = 48 to domyslne cialo Finished dla TLS_AES_256_GCM_SHA384. "
+        "psk_message_sizes(hash_alg) bierze binder i Finished z dlugosci skrotu: "
+        "SHA-384 daje handshake H2-QKD 568 B, SHA-256 daje 520 B.",
+        "Funkcje straty Padhye sa opisane w loss_models; ich implementacja jest w Hybrydzie 1 "
+        "(network_model.transfer_time_with_loss_s) i nie zostala jeszcze przeniesiona do tego modulu.",
     ],
 }
 
@@ -399,7 +483,7 @@ def fmt_pl(x, nd: int = 1) -> str:
 
 # Źródło: Hybryda 1/hybrid1/reporting.py (bez zmian)
 def fmt_bytes_pl(b: float) -> str:
-    for unit, div in (("PB", 1024 ** 5), ("TB", 1024 ** 4), ("GB", 1024 ** 3), ("MB", 1024 ** 2), ("KB", 1024)):
+    for unit, div in (("PiB", 1024 ** 5), ("TiB", 1024 ** 4), ("GiB", 1024 ** 3), ("MiB", 1024 ** 2), ("KiB", 1024)):
         if b >= div:
             return f"{b / div:.2f}".replace(".", ",") + f" {unit}"
     return f"{b:.0f} B"
@@ -475,8 +559,22 @@ def _pl(x: float, nd: int = 1) -> str:
 
 
 # Źródło: Hybryda 1/hybrid1/reporting.py (bez zmian)
+_BIN_UNIT = {"KB": "KiB", "MB": "MiB", "GB": "GiB", "TB": "TiB", "PB": "PiB"}
+
+
+def canon_size_label(text: str) -> str:
+    """Zamienia tymczasowe KB/MB/GB/TB na KiB/MiB/GiB/TiB. Gb/s i Mb/s zostaja dziesietne."""
+    if not isinstance(text, str):
+        return text
+    return re.sub(
+        r"(\d+(?:[.,]\d+)?)\s*(KB|MB|GB|TB|PB)\b",
+        lambda m: f"{m.group(1)} {_BIN_UNIT[m.group(2)]}",
+        text,
+    )
+
+
 def _size_short(b: float) -> str:
-    for unit, div in (("GB", 1024 ** 3), ("MB", 1024 ** 2), ("KB", 1024)):
+    for unit, div in (("TiB", 1024 ** 4), ("GiB", 1024 ** 3), ("MiB", 1024 ** 2), ("KiB", 1024)):
         if b >= div:
             v = b / div
             return f"{v:.0f} {unit}" if v == int(v) else f"{v:.1f} {unit}".replace(".", ",")

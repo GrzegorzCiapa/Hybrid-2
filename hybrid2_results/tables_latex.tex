@@ -3,7 +3,7 @@
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Parametry sesji QKD Clavis II (BB84, 2026-12-04) odczytane z logów urządzenia}
+\caption{Parametry sesji QKD Clavis II (BB84, 2026-12-04, 17:38:04--19:03:31) odczytane z logów urządzenia. Trzy prędkości SKR i oba QBER. Zastrzeżenie metodyczne 6.}
 \label{tab:h2_clavis}
 \begin{tabular}{lr}
 \toprule
@@ -16,14 +16,15 @@ Bity surowe & 12\,439\,754 \\
 Bity przesiane & 6\,217\,948 \\
 Bity tajne & 2\,310\,633 \\
 Bity ujawnione (Cascade) & 833\,962 \\
-QBER średni / ważony [\%] & 1{,}534 / 1{,}515 \\
+QBER średni / ważony [\%] & 1{,}5335 / 1{,}5155 \\
 QBER min / max [\%] & 1{,}434 / 1{,}608 \\
 $\sigma_{\mathrm{cykl}}$ QBER [p.p.] & 0{,}073 \\
 $f_{EC}$ średni / ważony (min--max) & 1{,}181 / 1{,}184 (1{,}137--1{,}193) \\
 $r$ = tajne / przesiane (min--max) & 0{,}3716 (0{,}348--0{,}379) \\
-SKR urządzenia [bit/s] (średnia 7 wartości) & 423{,}1 \\
-Czas sesji [s] & 5\,127 \\
-SKR efektywny [bit/s] (bity tajne / czas sesji) & 450{,}7 \\
+SKR urządzenia [bit/s] (średnia 7 wartości) & 423{,}11 \\
+Czas sesji & 5\,127{,}0 s (85{,}45 min) \\
+SKR efektywny [bit/s] (bity tajne / czas sesji) & 450{,}68 \\
+SKR próbki pliku [bit/s] & 204{,}82 \\
 Przepływność przesiewania $R_{sift}$ [bit/s] & 1\,212{,}8 \\
 Średni odstęp cykli [s] & 668{,}9 \\
 Przesiewanie / Cascade / PA / uwierzytelnienie [s] (śr. na cykl) & 7{,}53 / 11{,}21 / 0{,}714 / 0{,}253 \\
@@ -36,16 +37,20 @@ Udział puli (plik / bity tajne sesji) & 0{,}454 \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Nawiązanie sesji (1 wątek): Hybryda 2 (TLS 1.3 z zewnętrznym PSK z QKD) wobec A2, D1, D2 z Hybrydy 1. Goodput i narzut TTLB względem A2 z modelu sieci (1 Gb/s, RTT 2 ms, bez strat, scenariusz I). H2 liczy pełny harmonogram kluczy RFC 8446 po obu stronach.}
+\caption{Nawiązanie sesji na jednym rdzeniu P: lokalne A2, H1-MLKEM i H2-QKD oraz H2-HYB-L3/L5 bez ML-DSA i z ML-DSA. Mediana, p95 i p99 pochodzą z rozkładu całkowitego czasu pojedynczej próby. Goodput i narzut TTLB względem A2: model sieci, 1 Gb/s, RTT 2 ms, bez strat, scenariusz I. Zastrzeżenia metodyczne 3 i 5.}
 \label{tab:h2_sesja}
-\begin{tabular}{llrrrrrrrrrr}
+\begin{tabular}{llrrrrrrrrrrr}
 \toprule
-Wariant & Zestaw & Mediana [$\mu$s] & p99 [$\mu$s] & Sesje/s & Start [B] & Segm. & GP 1 KB & GP 1 MB & GP 100 MB & Narzut 1 KB [\%] & Narzut 100 MB [\%] \\
+Wariant & Zestaw & Mediana [$\mu$s] & p95 [$\mu$s] & p99 [$\mu$s] & Sesje/s & Start [B] & Segm. & GP 1 KiB & GP 1 MiB & GP 100 MiB & Narzut 1 KiB [\%] & Narzut 100 MiB [\%] \\
 \midrule
-H2 & PSK z QKD (psk\_ke) & 128{,}6 & 220{,}3 & 7\,522 & 520 & 3 & 1{,}3 & 398{,}6 & 958{,}2 & -2{,}19 & -0{,}016 \\
-A2 & ECDH P-256 + ECDSA P-256 & 264{,}9 & 434{,}6 & 3\,646 & 674 & 3 & 1{,}3 & 396{,}0 & 958{,}1 & 0{,}00 & 0{,}000 \\
-D1 & ML-KEM-768 + ML-DSA-65 (EQRNG) & 426{,}3 & 1\,030{,}0 & 2\,091 & 6\,054 & 6 & 1{,}3 & 392{,}2 & 957{,}9 & 3{,}27 & 0{,}023 \\
-D2 & ML-KEM-1024 + ML-DSA-87 (EQRNG) & 560{,}6 & 1\,252{,}8 & 1\,614 & 8\,236 & 8 & 1{,}2 & 389{,}5 & 957{,}7 & 5{,}70 & 0{,}041 \\
+A2 & ECDH P-256 + ECDSA P-256 & 414{,}8 & 728{,}7 & 1\,940{,}3 & 2\,063 & 706 & 3 & 1{,}3 & 393{,}2 & 957{,}9 & 0{,}00 & 0{,}000 \\
+H1-MLKEM-L3 & ML-KEM-768 + ML-DSA-65 & 656{,}5 & 1\,169{,}1 & 2\,794{,}5 & 1\,304 & 6\,086 & 6 & 1{,}2 & 388{,}0 & 957{,}6 & 4{,}44 & 0{,}033 \\
+H1-MLKEM-L5 & ML-KEM-1024 + ML-DSA-87 & 815{,}2 & 1\,261{,}5 & 1\,901{,}1 & 1\,134 & 8\,268 & 8 & 1{,}2 & 384{,}9 & 957{,}4 & 7{,}19 & 0{,}053 \\
+H2-QKD & TLS 1.3 PSK (psk\_ke) z kluczem QKD Clavis II & 158{,}6 & 167{,}8 & 188{,}8 & 6\,194 & 568 & 3 & 1{,}3 & 398{,}0 & 958{,}2 & -4{,}00 & -0{,}029 \\
+H2-HYB-L3 & psk\_dhe\_ke ML-KEM-768 & 330{,}2 & 379{,}4 & 638{,}8 & 2\,917 & 2\,840 & 4 & 1{,}3 & 394{,}5 & 958{,}0 & -1{,}04 & -0{,}008 \\
+H2-HYB-L5 & psk\_dhe\_ke ML-KEM-1024 & 377{,}8 & 437{,}1 & 616{,}7 & 2\,489 & 3\,704 & 5 & 1{,}3 & 393{,}5 & 957{,}9 & -0{,}19 & -0{,}001 \\
+H2-HYB-L3+DSA & psk\_dhe\_ke ML-KEM-768 + ML-DSA-65 & 696{,}3 & 1\,266{,}0 & 2\,663{,}4 & 1\,237 & 6\,197 & 7 & 1{,}2 & 387{,}3 & 957{,}6 & 5{,}08 & 0{,}037 \\
+H2-HYB-L5+DSA & psk\_dhe\_ke ML-KEM-1024 + ML-DSA-87 & 844{,}6 & 1\,218{,}7 & 1\,460{,}5 & 1\,114 & 8\,379 & 8 & 1{,}2 & 384{,}4 & 957{,}4 & 7{,}66 & 0{,}056 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -53,19 +58,17 @@ D2 & ML-KEM-1024 + ML-DSA-87 (EQRNG) & 560{,}6 & 1\,252{,}8 & 1\,614 & 8\,236 & 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Przepustowość AES-256-GCM (strumień 256 MB, rekordy 16 KB, mediana z 5 powtórzeń) przy wymianie klucza QKD z bufora KMS co V bajtów (H2) oraz przy rekeyingu ML-KEM z EQRNG (H1, ten sam laptop, ta sama metoda; H1: strumień 256 MB). OTP: XOR numpy na pełnej puli klucza.}
+\caption{Przepustowość AES-256-GCM (strumień 256 MiB, rekordy 16 KiB, mediana z 5 powtórzeń). Wiersz bez rotacji to jeden klucz. Pozostałe wiersze: samo QKD, sam ML-KEM-768 oraz QKD + ML-KEM-768/1024. Kolumna EQRNG dotyczy wariantu hybrydowego albo samego ML-KEM, gdy hybrydy nie ma.}
 \label{tab:h2_dataplane}
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrrr}
 \toprule
-Okres wymiany & Wymian & Klucz QKD [B] & H2 QKD [Gb/s] & $\Delta$ H2 [\%] & H1 ML-KEM-768 [Gb/s] & H1 ML-KEM-1024 [Gb/s] \\
+Okres wymiany & Wymian & Klucz QKD [B] & EQRNG [B] & QKD [Gb/s] & ML-KEM-768 [Gb/s] & QKD + ML-KEM-768 [Gb/s] & QKD + ML-KEM-1024 [Gb/s] \\
 \midrule
-brak rotacji & 0 & 0 & 48{,}94 & -- & 49{,}03 & -- \\
-co 64 MB & 3 & 128 & 47{,}76 & -2{,}4 & 47{,}11 & 47{,}22 \\
-co 16 MB & 15 & 512 & 48{,}15 & -1{,}6 & 44{,}67 & 45{,}19 \\
-co 1 MB & 255 & 8\,192 & 41{,}45 & -15{,}3 & 28{,}88 & 24{,}34 \\
-co 256 KB & 1023 & 32\,768 & 29{,}40 & -39{,}9 & -- & -- \\
-co 64 KB & 4095 & 131\,072 & 13{,}09 & -73{,}3 & -- & -- \\
-OTP (XOR, klucz 1:1) & -- & 131\,264 & 22{,}98 & -- & 22{,}02 & -- \\
+brak rotacji & 0 & 0 & -- & 48{,}75 & -- & -- & -- \\
+co 64 MiB & 3 & 128 & 384 & 46{,}42 & 46{,}93 & 47{,}35 & 47{,}16 \\
+co 16 MiB & 15 & 512 & 1\,536 & 47{,}10 & 44{,}74 & 44{,}39 & 43{,}77 \\
+co 1 MiB & 255 & 8\,192 & 24\,576 & 37{,}78 & 22{,}10 & 21{,}53 & 19{,}51 \\
+co 256 KiB & 1023 & 32\,768 & 98\,304 & 23{,}63 & 8{,}41 & 8{,}09 & 6{,}92 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -73,15 +76,15 @@ OTP (XOR, klucz 1:1) & -- & 131\,264 & 22{,}98 & -- & 22{,}02 & -- \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Dźwignia klucza (KLR) i wolumen chroniony zapasem 4102 kluczy QKD (H2, 32 B na wymianę) wobec jednej akwizycji 5Q z Hybrydy 1 (L3, PFS 96 B na rotację) oraz maksymalna szybkość łącza $R_{max}(V) = \mathrm{SKR} \cdot 8V / 256$, przy której QKD nadąża. $\Delta T_{min}$ = 0{,}605 s (SKR urządzenia), 0{,}568 s (SKR efektywny). OTP: OTP (klucz QKD 1:1): 128,19 KB; OTP Hybryda 1 (pula 5Q 1:1): 209,44 KB.}
+\caption{Dźwignia klucza (KLR) i wolumen chroniony zapasem 4102 kluczy QKD (H2, 32 B na wymianę) wobec jednej akwizycji 5Q z Hybrydy 1 (L3, PFS 96 B na rotację) oraz maksymalna szybkość łącza $R_{max}(V) = \mathrm{SKR} \cdot 8V / 256$, przy której QKD nadąża. $\Delta T_{min}$ = 0{,}605 s (SKR urządzenia), 0{,}568 s (SKR efektywny). OTP: OTP (klucz QKD 1:1): 128{,}19 KiB; OTP Hybryda 1 (pula 5Q 1:1): 211{,}31 KiB.}
 \label{tab:h2_budzet}
 \begin{tabular}{lrrrrrrrrr}
 \toprule
 V & Wymian H2 & Wolumen H2 & KLR H2 & Rotacji H1 & Wolumen H1 & KLR H1 & $R_{max}$ urz. [Gb/s] & $R_{max}$ ef. [Gb/s] & $R_{max}$ udz. [Gb/s] \\
 \midrule
-64 MB & 4\,102 & 256,38 GB & 2\,097\,152 & 2\,234 & 139,62 GB & 699\,051 & 0{,}887 & 0{,}945 & 0{,}403 \\
-256 MB & 4\,102 & 1,00 TB & 8\,388\,608 & 2\,234 & 558,50 GB & 2\,796\,203 & 3{,}549 & 3{,}781 & 1{,}613 \\
-1 GB & 4\,102 & 4,01 TB & 33\,554\,432 & 2\,234 & 2,18 TB & 11\,184\,811 & 14{,}197 & 15{,}122 & 6{,}452 \\
+64 MiB & 4\,102 & 256{,}38 GiB & 2\,097\,152 & 2\,254 & 140{,}88 GiB & 699\,051 & 0{,}887 & 0{,}945 & 0{,}403 \\
+256 MiB & 4\,102 & 1{,}00 TiB & 8\,388\,608 & 2\,254 & 563{,}50 GiB & 2\,796\,203 & 3{,}549 & 3{,}781 & 1{,}613 \\
+1 GiB & 4\,102 & 4{,}01 TiB & 33\,554\,432 & 2\,254 & 2{,}20 TiB & 11\,184\,811 & 14{,}197 & 15{,}122 & 6{,}452 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -95,21 +98,21 @@ V & Wymian H2 & Wolumen H2 & KLR H2 & Rotacji H1 & Wolumen H1 & KLR H1 & $R_{max
 \toprule
 Łącze & V & Zużycie [kl./s] & Dopływ [kl./s] & Nadąża & $T$ z QKD & $T$ bez QKD & Symulacja z atakiem \\
 \midrule
-1 Gb/s & 1 MB & 119{,}209 & 1{,}653 & nie & 34{,}9 s & 34{,}4 s & -- \\
-1 Gb/s & 16 MB & 7{,}451 & 1{,}653 & nie & 11{,}8 min & 9{,}2 min & -- \\
-1 Gb/s & 64 MB & 1{,}863 & 1{,}653 & nie & 5{,}43 h & 36{,}7 min & 2{,}42 h \\
-1 Gb/s & 256 MB & 0{,}466 & 1{,}653 & tak & $\infty$ & 2{,}45 h & -- \\
-1 Gb/s & 1 GB & 0{,}116 & 1{,}653 & tak & $\infty$ & 9{,}79 h & brak w horyzoncie \\
-10 Gb/s & 1 MB & 1\,192{,}093 & 1{,}653 & nie & 3{,}4 s & 3{,}4 s & -- \\
-10 Gb/s & 16 MB & 74{,}506 & 1{,}653 & nie & 56{,}3 s & 55{,}1 s & -- \\
-10 Gb/s & 64 MB & 18{,}626 & 1{,}653 & nie & 4{,}0 min & 3{,}7 min & 3{,}7 min \\
-10 Gb/s & 256 MB & 4{,}657 & 1{,}653 & nie & 22{,}8 min & 14{,}7 min & -- \\
-10 Gb/s & 1 GB & 1{,}164 & 1{,}653 & tak & $\infty$ & 58{,}7 min & 3{,}87 h \\
-100 Gb/s & 1 MB & 11\,920{,}929 & 1{,}653 & nie & 0{,}3 s & 0{,}3 s & -- \\
-100 Gb/s & 16 MB & 745{,}058 & 1{,}653 & nie & 5{,}5 s & 5{,}5 s & -- \\
-100 Gb/s & 64 MB & 186{,}265 & 1{,}653 & nie & 22{,}2 s & 22{,}0 s & -- \\
-100 Gb/s & 256 MB & 46{,}566 & 1{,}653 & nie & 91{,}3 s & 88{,}1 s & -- \\
-100 Gb/s & 1 GB & 11{,}642 & 1{,}653 & nie & 6{,}8 min & 5{,}9 min & -- \\
+1 Gb/s & 1 MiB & 119{,}209 & 1{,}653 & nie & 34{,}9 s & 34{,}4 s & -- \\
+1 Gb/s & 16 MiB & 7{,}451 & 1{,}653 & nie & 11{,}8 min & 9{,}2 min & -- \\
+1 Gb/s & 64 MiB & 1{,}863 & 1{,}653 & nie & 5{,}43 h & 36{,}7 min & 2{,}42 h \\
+1 Gb/s & 256 MiB & 0{,}466 & 1{,}653 & tak & $\infty$ & 2{,}45 h & -- \\
+1 Gb/s & 1 GiB & 0{,}116 & 1{,}653 & tak & $\infty$ & 9{,}79 h & brak w horyzoncie \\
+10 Gb/s & 1 MiB & 1\,192{,}093 & 1{,}653 & nie & 3{,}4 s & 3{,}4 s & -- \\
+10 Gb/s & 16 MiB & 74{,}506 & 1{,}653 & nie & 56{,}3 s & 55{,}1 s & -- \\
+10 Gb/s & 64 MiB & 18{,}626 & 1{,}653 & nie & 4{,}0 min & 3{,}7 min & 3{,}7 min \\
+10 Gb/s & 256 MiB & 4{,}657 & 1{,}653 & nie & 22{,}8 min & 14{,}7 min & -- \\
+10 Gb/s & 1 GiB & 1{,}164 & 1{,}653 & tak & $\infty$ & 58{,}7 min & 3{,}87 h \\
+100 Gb/s & 1 MiB & 11\,920{,}929 & 1{,}653 & nie & 0{,}3 s & 0{,}3 s & -- \\
+100 Gb/s & 16 MiB & 745{,}058 & 1{,}653 & nie & 5{,}5 s & 5{,}5 s & -- \\
+100 Gb/s & 64 MiB & 186{,}265 & 1{,}653 & nie & 22{,}2 s & 22{,}0 s & -- \\
+100 Gb/s & 256 MiB & 46{,}566 & 1{,}653 & nie & 91{,}3 s & 88{,}1 s & -- \\
+100 Gb/s & 1 GiB & 11{,}642 & 1{,}653 & nie & 6{,}8 min & 5{,}9 min & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -143,16 +146,68 @@ Bity tajne odrzucane przy wykryciu (śr. cykl) & 288\,829 & zmierzone \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Ochrona ramki 160 B (IEC 61850, 1 kHz) na tle limitu 3 ms: wymagana przepływność klucza QKD i czas wyczerpania zapasu 131\,264 B przy SKR urządzenia 423{,}1 bit/s.}
+\caption{Ochrona ramki 160 B (IEC 61850, 1 kHz), limit 3 ms. Sześć wariantów, w tym klucz sesji H2-HYB i nowy klucz QKD + ML-KEM-768 na ramkę. Kolumna max to maksimum z prób. Zapas to czas życia szybciej wyczerpującej się puli (QKD lub EQRNG); dla wariantu hybrydowego ogranicza pula EQRNG: 2{,}25 s wobec 4{,}10 s QKD. Zastrzeżenie metodyczne 4. SKR urządzenia 423{,}11 bit/s.}
 \label{tab:h2_smartgrid}
-\begin{tabular}{lrrrrcrrrrr}
+\begin{tabular}{lrrrrccrrrr}
 \toprule
-Metoda & N & Mediana [$\mu$s] & p99 [$\mu$s] & p99 / limit [\%] & $<3$ ms & Ramka [B] & Klucz/ramkę [B] & Wym. SKR [kbit/s] & $\times$ SKR & Zapas [s] \\
+Metoda & N & Mediana [$\mu$s] & p99 [$\mu$s] & max [$\mu$s] & p99 $<$ 3 ms & max $<$ 3 ms & QKD [B] & EQRNG [B] & Wym. QKD [kbit/s] & Zapas [s] \\
 \midrule
-AES-256-GCM: szyfrowanie + tag (klucz sesji Hybrydy 2) & 10000 & 0{,}90 & 1{,}10 & 0{,}04 & tak & 176 & 0 & 0 & 0 & $\infty$ \\
-AES-256-GCM: nadawca + odbiorca (seal + open) & 10000 & 1{,}90 & 2{,}30 & 0{,}08 & tak & 176 & 0 & 0 & 0 & $\infty$ \\
-Nowy klucz QKD na ramkę (KMS + HKDF + AES-256-GCM seal + open) & 3000 & 29{,}30 & 41{,}70 & 1{,}39 & tak & 212 & 32 & 256 & 605 & 4{,}10 \\
-OTP na ramkę (XOR numpy, 160 B klucza QKD, nadawca + odbiorca) & 3000 & 2{,}50 & 2{,}90 & 0{,}10 & tak & 160 & 160 & 1\,280 & 3\,025 & 0{,}82 \\
+AES-256-GCM (H2-HYB): szyfrowanie + tag (tx) & 10000 & 1{,}10 & 1{,}30 & 65{,}00 & tak & tak & 0 & 0 & 0{,}0 & $\infty$ \\
+AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx) & 10000 & 2{,}00 & 2{,}50 & 2\,178{,}20 & tak & tak & 0 & 0 & 0{,}0 & $\infty$ \\
+Nowy klucz QKD na ramkę (32 B QKD) & 3000 & 45{,}50 & 67{,}13 & 1\,063{,}40 & tak & tak & 32 & 0 & 256{,}0 & 4{,}10 \\
+Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG) & 3000 & 205{,}50 & 274{,}41 & 5\,991{,}80 & tak & nie & 0 & 96 & 0{,}0 & 2{,}25 \\
+Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG) & 3000 & 217{,}50 & 308{,}62 & 20\,028{,}30 & tak & nie & 32 & 96 & 256{,}0 & 2{,}25 \\
+OTP na ramkę (160 B QKD) & 3000 & 2{,}60 & 2{,}90 & 32{,}00 & tak & tak & 160 & 0 & 1\,280{,}0 & 0{,}82 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Osiem dostaw Clavisa II w sesji 5\,127 s przy 10 Gb/s i rotacji co 1 GiB. Deficyt to pobrania sprzed dostawy minus klucze już wydane. Zapas początkowy 1\,009 / 2\,061 porcji, saldo +3\,056 / -1\,457. Wariant bez przenoszenia reszt bitowych między cyklami: 1\,009 / +3\,053 oraz 2\,065 / -1\,461. Poniżej: wydajność CPU na gotowej puli wobec produkcji Odry 5 B\_5q (1\,505{,}82 / 1\,629{,}57 / 3\,011{,}63 / 3\,259{,}14 bit/s oraz lokalny SHA-256) i efektywnej produkcji Clavisa II (450{,}68 bit/s). Zastrzeżenia metodyczne 1 i 2.}
+\label{tab:h2_zapas_bilans}
+\begin{tabular}{rrrrrrr}
+\toprule
+Cykl & $t$ [s] & Bity tajne & Deficyt 100\% & Deficyt 50\% & Po dostawie 100\% & Po dostawie 50\% \\
+\midrule
+1 & 431 & 96\,248 & 502 & 502 & 375 & 187 \\
+2 & 1\,188 & 468\,663 & 1\,009 & 1\,197 & 2\,206 & 1\,103 \\
+3 & 1\,805 & 229\,229 & -104 & 999 & 3\,102 & 1\,551 \\
+4 & 2\,481 & 308\,053 & -213 & 1\,338 & 4\,305 & 2\,152 \\
+5 & 3\,132 & 286\,985 & -658 & 1\,495 & 5\,426 & 2\,713 \\
+6 & 3\,857 & 418\,612 & -935 & 1\,778 & 7\,061 & 3\,530 \\
+7 & 4\,461 & 193\,385 & -1\,867 & 1\,664 & 7\,817 & 3\,908 \\
+8 & 5\,127 & 309\,458 & -1\,848 & 2\,061 & 9\,025 & 4\,512 \\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+\begin{tabular}{lr}
+\toprule
+Wielkość & Wartość \\
+\midrule
+Zapas początkowy 100\% / 50\% [porcji] & 1\,009 / 2\,061 \\
+Saldo końcowe 100\% / 50\% [porcji] & +3\,056 / -1\,457 \\
+CPU na gotowej puli, epoki H2-HYB-L3 (średni czas całkowity) [epok/s] & 4\,966{,}94 \\
+CPU na gotowej puli, sesje H2-HYB-L3 (średni czas całkowity) [sesji/s] & 2\,916{,}87 \\
+Odra 5 B\_5q, czas rzeczywisty [bit/s] & 1\,505{,}82 \\
+Odra 5 B\_5q, serwer [bit/s] & 1\,629{,}57 \\
+Odra 5 B\_5q, tylko EQ, czas rzeczywisty [bit/s] & 3\,011{,}63 \\
+Odra 5 B\_5q, tylko EQ, serwer [bit/s] & 3\,259{,}14 \\
+Kondycjonowanie SHA-256 puli (6\,762 $\times$ 64 B) [$\mu$s] & 4\,704{,}0 \\
+Clavis II, SKR efektywny 100\% / 50\% [bit/s] & 450{,}68 / 225{,}34 \\
+Zapotrzebowanie QKD / ML-KEM przy 10 Gb/s, 1 GiB [bit/s] & 298{,}02 / 894{,}07 \\
+Wąskie gardło 100\% / 50\% & BRAK / QKD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Zastrzeżenia metodyczne}
+\begin{enumerate}
+\item Bilans 10 Gb/s / 1 GiB (298,02 i 894,07 bit/s) dotyczy modelu jednego kierunku bez kosztu podpisu (pełna sesja z ML-DSA lub łącze dwukierunkowe wymaga większego poboru).
+\item Zapas początkowy (1009 / 2061) zakłada dostępność materiału z chwilą destylacji (dziennik Clavisa nie rejestruje czasu udostępnienia w KMS).
+\item session.py to model kosztu operacji inspirowany TLS 1.3 (RFC 8446) z uproszczonym zapisem komunikatów i bez walidacji łańcucha certyfikatów X.509; rotacja epok nie jest standardowym KeyUpdate TLS 1.3.
+\item Pomiar Smart Grid bada wyłącznie koszt lokalny (całą drogę ramki w sieci należy zbadać osobno).
+\item Kolejność czasów CPU (na przykład A2 wobec H1 i H2-HYB) zależy od środowiska uruchomieniowego (system operacyjny, kompilacja bibliotek).
+\item Zapisane klucze z Clavisa II i pule z Odry 5 są w tym badaniu traktowane wyłącznie jako jawne dane testowe.
+\end{enumerate}

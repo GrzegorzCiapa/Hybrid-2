@@ -91,6 +91,16 @@ class KeyExhaustedError(QKDKMSError):
     http_status = 503
 
 
+class QBERAlarmError(QKDKMSError):
+    """Alarm QBER: KME-A wstrzymuje wydawanie kluczy (503)."""
+    http_status = 503
+
+
+class KeySyncError(QKDKMSError):
+    """Synchronizacja key_ID nieudana po wyczerpaniu prob (409)."""
+    http_status = 409
+
+
 class UnknownKeyIDError(QKDKMSError):
     http_status = 400
 
@@ -138,6 +148,10 @@ class KME:
         """Get key (master): zdejmuje klucze z bufora A i rezerwuje je w KME slave'a."""
         if self.role != "master":
             raise QKDKMSError(f"[{self.kme_id}] get_key wywoluje wylacznie master SAE")
+        if self.link.qber_alarm:
+            reason = self.link.qber_alarm_reason
+            raise QBERAlarmError(f"[{self.kme_id}] alarm QBER: wydawanie kluczy wstrzymane"
+                                 + (f" ({reason})" if reason else ""))
         self._check_peer(slave_SAE_ID)
         if size != KEY_SIZE_BITS:
             raise InvalidSizeError(f"[{self.kme_id}] rozmiar {size} bit nieobslugiwany (tylko {KEY_SIZE_BITS})")
@@ -152,6 +166,10 @@ class KME:
         raw = self.link.raw
         for _ in range(number):
             kid, idx = self.available.popitem(last=False)
+            if kid not in peer.available:
+                self.link.sync_discarded.append(kid)
+                raise UnknownKeyIDError(
+                    f"[{self.kme_id}] key_ID {kid} niedostepny w {peer.kme_id} (utrata synchronizacji)")
             del peer.available[kid]
             peer.reserved[kid] = idx
             self.link.pending[kid] = idx
@@ -204,6 +222,10 @@ class QKDLink:
         self.delivered_count = 0
         self.reset_count = 0
         self._reset_reasons: dict[str, int] = {}
+        self.qber_alarm = False
+        self.qber_alarm_reason = ""
+        self.sync_faults_injected = 0
+        self.sync_discarded: list[str] = []
         self._fill()
         log.info("[KMS:%s] wczytano %d kluczy x %d B (SHA-256 %s...)", name, self.n_keys, KEY_SIZE_B,
                  hashlib.sha256(self.raw).hexdigest()[:16])
@@ -234,6 +256,33 @@ class QKDLink:
     def keys_remaining(self) -> int:
         return len(self.kme_a.available)
 
+    def set_qber_alarm(self, active: bool, reason: str = "") -> None:
+        """Block KME-A.get_key while the QBER alarm is active."""
+        self.qber_alarm = bool(active)
+        self.qber_alarm_reason = reason if active else ""
+        if active:
+            log.warning("[KMS:%s] ALARM QBER: wydawanie kluczy wstrzymane (%s)", self.name, reason or "brak opisu")
+        else:
+            log.info("[KMS:%s] alarm QBER wylaczony", self.name)
+
+    def inject_sync_fault(self, count: int = 1) -> list[str]:
+        """Drop the next `count` key_IDs from KME-B only, so the following get_key calls lose sync."""
+        if count < 1:
+            raise ValueError("count musi byc dodatnie")
+        pending = list(self.kme_a.available.keys())
+        if count > len(pending):
+            raise ValueError(f"count={count} przekracza liczbe kluczy dostepnych w KME-A ({len(pending)})")
+        removed = []
+        for kid in pending[:count]:
+            if kid not in self.kme_b.available:
+                raise UnknownKeyIDError(f"[KME-B] key_ID {kid} nie lezy w dostepnych (nie mozna wstrzyknac usterki)")
+            del self.kme_b.available[kid]
+            removed.append(kid)
+        self.sync_faults_injected += len(removed)
+        log.warning("[KMS:%s] wstrzyknieto utrate synchronizacji: usunieto %d kolejnych key_ID po stronie KME-B",
+                    self.name, len(removed))
+        return removed
+
     def reset(self, reason: str) -> None:
         """Ponowne zaladowanie wszystkich kluczy. Wylacznie benchmarki wydajnosci; kazdy reset logowany."""
         self.reset_count += 1
@@ -252,6 +301,8 @@ class QKDLink:
             "keys_delivered_since_reset": len(self.delivered), "keys_pending": len(self.pending),
             "keys_remaining": self.keys_remaining, "reset_count": self.reset_count,
             "reset_reasons": dict(self._reset_reasons),
+            "qber_alarm": self.qber_alarm, "sync_faults_injected": self.sync_faults_injected,
+            "sync_discarded": len(self.sync_discarded),
         }
 
 

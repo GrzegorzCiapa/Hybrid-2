@@ -1,0 +1,34 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Hybryda 2 – pełny",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "C:\\Users\\grzeg\\miniconda3\\python.exe",
+            "program": "${workspaceFolder}\\run_hybrid2.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Hybryda 2 – quick",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "C:\\Users\\grzeg\\miniconda3\\python.exe",
+            "program": "${workspaceFolder}\\run_hybrid2.py",
+            "args": ["--quick", "--out", "hybrid2_results_quick"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Hybryda 2 – raport (--report-only)",
+            "type": "debugpy",
+            "request": "launch",
+            "python": "C:\\Users\\grzeg\\miniconda3\\python.exe",
+            "program": "${workspaceFolder}\\run_hybrid2.py",
+            "args": ["--report-only"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

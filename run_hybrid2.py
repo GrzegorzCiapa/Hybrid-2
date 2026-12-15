@@ -1,7 +1,7 @@
 """Hybryda 2 (QKD Clavis II -> bufor KMS ETSI 014 -> TLS 1.3 PSK -> AES-256-GCM): pelny przebieg.
 
 Uzycie:
-    python run_hybrid2.py                 # pelne pomiary (N=1000, warmup=50, 256 MB)
+    python run_hybrid2.py                 # pelne pomiary (N=1000, warmup=50, 256 MiB)
     python run_hybrid2.py --quick         # szybki test dymny calego potoku
     python run_hybrid2.py --report-only   # odtworzenie CSV, LaTeX i wykresow z results.json
 """
@@ -50,8 +50,14 @@ def main() -> int:
     ap.add_argument("--mc-pulses", type=int, default=4_000_000)
     ap.add_argument("--horizon-h", type=float, default=6.0)
     ap.add_argument("--attack-h", type=float, default=2.0)
+    ap.add_argument("--hash", choices=("sha384", "sha256"), default="sha384",
+                    help="skrot harmonogramu TLS (domyslnie SHA-384, L=48 B)")
+    ap.add_argument("--kem", choices=("ML-KEM-768", "ML-KEM-1024", "both"), default="both",
+                    help="KEM w rotacji warstwy danych M2")
+    ap.add_argument("--eqrng-pool", type=Path, default=BASE_DIR / "Data" / "pool_5q.bin",
+                    help="pula EQRNG Odry 5 (domyslnie Data/pool_5q.bin, 216384 B)")
     ap.add_argument("--quick", action="store_true",
-                    help="szybki test dymny (N=30, 16 MB, 1 powtorzenie, MC 4e5, rzadsza siatka f)")
+                    help="szybki test dymny (N=30, 128 MiB, 1 powtorzenie, MC 4e5, rzadsza siatka f)")
     ap.add_argument("--no-pin", action="store_true", help="bez przypinania do rdzenia P")
     ap.add_argument("--report-only", action="store_true",
                     help="bez pomiarow: odtworz CSV, LaTeX i wykresy z istniejacego results.json")
@@ -81,6 +87,7 @@ def main() -> int:
     from hybrid2.key_budget import key_budget
     from hybrid2.kms_dynamics import run_kms_dynamics
     from hybrid2.network_model import network_model
+    from hybrid2.pqc_kem import EQRNGPool
     from hybrid2.qkd_kms import (IDS_FILE, KEY_FILE, KEY_SIZE_B, LOG_FILE, QKDBytePool, QKDLink, check_key_file,
                                  ensure_data)
     from hybrid2.reporting import build_assumptions, collect_environment, export_all, load_h1_reference
@@ -101,28 +108,72 @@ def main() -> int:
         failed = [f"{r['no']}. {r['test']}" for r in verification["checks"] if not r["ok"]]
         raise SystemExit(f"verify_hybrid2: niezaliczone testy ({', '.join(failed)}) - pomiary przerwane")
 
+    pool_path = args.eqrng_pool if args.eqrng_pool.is_absolute() else (BASE_DIR / args.eqrng_pool)
+    if pool_path.name != "pool_5q.bin" or not pool_path.is_file():
+        raise SystemExit(f"--eqrng-pool musi wskazywac istniejacy plik pool_5q.bin, jest: {pool_path}")
+    kems = ("ML-KEM-768", "ML-KEM-1024") if args.kem == "both" else (args.kem,)
     if args.quick:
-        cfg = BenchConfig(n=30, warmup=5, n_frames=300, n_frames_pqc=100, dataplane_bytes=16 * MB,
-                          dataplane_reps=1, rekey_periods=(None, 4 * MB, MB, 256 * KB))
+        cfg = BenchConfig(n=30, warmup=5, n_frames=300, n_frames_pqc=100, dataplane_bytes=128 * MB,
+                          dataplane_reps=1, rekey_periods=(None, 64 * MB, 16 * MB, MB, 256 * KB),
+                          hash_alg=args.hash, kems=kems)
     else:
         cfg = BenchConfig(n=args.n, warmup=args.warmup, dataplane_bytes=args.dataplane_mb * MB,
-                          dataplane_reps=args.reps)
+                          dataplane_reps=args.reps, hash_alg=args.hash, kems=kems)
     bench_link = QKDLink.from_data_dir(args.data_dir, "benchmark")
     otp_pool = QKDBytePool(bench_link.raw, "QKD-OTP")
-    log.info("=== Benchmarki (bufor KMS %d kluczy, pula OTP %d B) ===", bench_link.n_keys, otp_pool.size)
-    bench = run_all(bench_link, otp_pool, cfg, clavis["stats"]["SKR_urzadzenie_bps"])
+    eq_pool = EQRNGPool(pool_path.parent)
+    log.info("=== Benchmarki (bufor KMS %d kluczy, pula OTP %d B, EQRNG %d B) ===",
+             bench_link.n_keys, otp_pool.size, eq_pool.size)
+    bench = run_all(bench_link, otp_pool, eq_pool, cfg, clavis["stats"]["SKR_urzadzenie_bps"])
+    log.info("--- skrot M1 (mediana / p99 / max, us) ---")
+    for row in bench["handshakes"]:
+        log.info("  M1 %-16s %8.1f / %8.1f / %8.1f", row["suite"], row["median_us"], row["p99_us"], row["max_us"])
+    for row in bench["elementary"]:
+        log.info("  M1 %-16s %8.1f / %8.1f / %8.1f", row["suite"], row["median_us"], row["p99_us"], row["max_us"])
+    for row in bench.get("chain_verify", []):
+        log.info("  M1 2xVerify %-7s %8.1f / %8.1f / %8.1f", row["sig_alg"], row["median_us"], row["p99_us"],
+                 row["max_us"])
+    log.info("--- skrot M2 (64 MiB i 1 MiB) ---")
+    for row in bench["dataplane"]:
+        if row["rekey_period_B"] in (64 * MB, MB):
+            log.info("  M2 %-20s %-12s %6.2f Gb/s  QKD %d B  EQRNG %d B  reset KMS %d EQRNG %d",
+                     row["kem"], row["rekey_label"], row["throughput_Gbps"], row["qkd_key_B_used"],
+                     row["eqrng_B_used"], row["kms_resets"], row["eqrng_resets"])
+    log.info("--- skrot M3 ---")
+    for row in bench["otp"]:
+        log.info("  M3 %-62s %d B  %6.2f Gb/s  seq_end %s", row["cipher"], row["message_B"],
+                 row["throughput_Gbps"], row["aes_seq_end"])
+    log.info("--- skrot M4 (p99 / max, us) ---")
+    for row in bench["smart_grid"]:
+        log.info("  M4 %-68s p99 %8.2f  max %8.2f", row["method"], row["p99_us"], row["max_us"])
+    log.info("  resety: KMS %d %s; OTP QKD %d %s; EQRNG %d %s",
+             bench_link.reset_count, bench_link.stats()["reset_reasons"],
+             otp_pool.reset_count, otp_pool.stats()["reset_reasons"],
+             eq_pool.reset_count, eq_pool.stats()["reset_reasons"])
+    by_suite = {row["suite"]: row for row in bench["handshakes"]}
+    cpu_us = {suite: row["median_us"] for suite, row in by_suite.items()}
+    cpu_us["H2"] = bench["session"]["median_us"]
+    epochs_per_s = next(row["ops_per_s"] for row in bench["elementary"] if row["suite"] == "rekey_hybrid_L3")
 
     log.info("=== Wyniki Hybrydy 1 (porownanie) ===")
     h1 = load_h1_reference(args.h1_results)
     log.info("=== Model sieci (TTLB, goodput) ===")
-    net = network_model(bench["session"]["median_us"], h1)
+    net = network_model(cpu_us, h1, args.hash, bench["chain_verify_us"])
     log.info("=== Budzet klucza QKD i nadazanie ===")
-    budget = key_budget(clavis["stats"], h1, bench_link.n_keys, KEY_SIZE_B)
+    budget = key_budget(clavis["stats"], h1, bench_link.n_keys, KEY_SIZE_B, epochs_per_s,
+                        by_suite["H2-HYB-L3"]["handshakes_per_s"])
+    ref = budget["integrated"]["reference_10g_1gib"]
+    log.info("  referencja H2-HYB 10 Gb/s, 1 GiB: QKD %.2f bit/s, ML-KEM %.2f bit/s, gardlo 100%% %s, 50%% %s",
+             ref["qkd_demand_bps"], ref["mlkem_demand_bps"], ref["bottleneck_100"], ref["bottleneck_50"])
     log.info("=== Podsluch Ewy (model + Monte Carlo, seed %d, %d impulsow / punkt) ===", args.seed, mc_pulses)
     eve = run_eve(clavis["stats"], args.seed, mc_pulses, args.quick)
     log.info("=== Dynamika bufora KMS (horyzont %.1f h, atak w %.1f h) ===", args.horizon_h, args.attack_h)
     kms_dyn = run_kms_dynamics(clavis["trace"], clavis["stats"]["session_time_s"], bench_link.n_keys,
                                clavis["stats"], eve, budget, args.horizon_h, args.attack_h)
+    shares = kms_dyn["initial_stock"]["shares"]
+    log.info("  zapas poczatkowy: 100%% %d / saldo %+d, 50%% %d / saldo %+d, N_req %d",
+             shares["100"]["initial_stock"], shares["100"]["end_saldo"],
+             shares["50"]["initial_stock"], shares["50"]["end_saldo"], kms_dyn["initial_stock"]["N_req"])
 
     results = {
         "meta": {
@@ -144,14 +195,15 @@ def main() -> int:
     }
     results["assumptions"] = build_assumptions(results)
     results = {k: results[k] for k in ("meta", "environment", "assumptions")} | results
-    log.info("=== Kontrola z sekcja 10 ===")
+    log.info("=== Kontrola z sekcja 5 ===")
     results["control_checks"] = control_report(results)
     results["meta"]["runtime_s"] = round(time.time() - t_start, 1)
     log.info("=== Eksport (%s) ===", args.out)
     export_all(results, args.out)
-    log.info("Gotowe w %.1f s. Resetow bufora KMS (benchmark): %d %s; resetow puli OTP: %d %s",
+    log.info("Gotowe w %.1f s. Resetow KMS: %d %s; OTP QKD: %d %s; EQRNG: %d %s",
              time.time() - t_start, bench_link.reset_count, bench_link.stats()["reset_reasons"],
-             otp_pool.reset_count, otp_pool.stats()["reset_reasons"])
+             otp_pool.reset_count, otp_pool.stats()["reset_reasons"],
+             eq_pool.reset_count, eq_pool.stats()["reset_reasons"])
     return 0
 
 

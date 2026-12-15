@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+hybrid2_results_quick/
+Claude outputs/
+*.zip
+*.sha256
+CURSOR_INSTRUKCJA_Hybryda2.md
