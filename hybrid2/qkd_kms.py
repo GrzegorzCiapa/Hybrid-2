@@ -289,9 +289,9 @@ class QKDLink:
         first = reason not in self._reset_reasons
         self._reset_reasons[reason] = self._reset_reasons.get(reason, 0) + 1
         log.log(logging.WARNING if first else logging.DEBUG,
-                "[KMS:%s] RESET bufora: pozostalo %d z %d kluczy (powod: %s, #%d). Klucze QKD beda POWTORNIE "
-                "uzyte - tryb niedopuszczalny produkcyjnie.",
-                self.name, self.keys_remaining, self.n_keys, reason, self._reset_reasons[reason])
+                "[KMS:%s] RESET bufora (odtworzenie #%d): pozostalo %d z %d kluczy (powod: %s, #%d). "
+                "Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.",
+                self.name, self.reset_count, self.keys_remaining, self.n_keys, reason, self._reset_reasons[reason])
         self._fill()
 
     def stats(self) -> dict:

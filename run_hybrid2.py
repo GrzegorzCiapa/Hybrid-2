@@ -2,6 +2,7 @@
 
 Uzycie:
     python run_hybrid2.py                 # pelne pomiary (N=1000, warmup=50, 256 MiB)
+    python run_hybrid2.py --only m2,m4    # tylko wskazane benchmarki, reszta z results.json
     python run_hybrid2.py --quick         # szybki test dymny calego potoku
     python run_hybrid2.py --report-only   # odtworzenie CSV, LaTeX i wykresow z results.json
 """
@@ -59,6 +60,8 @@ def main() -> int:
     ap.add_argument("--quick", action="store_true",
                     help="szybki test dymny (N=30, 128 MiB, 1 powtorzenie, MC 4e5, rzadsza siatka f)")
     ap.add_argument("--no-pin", action="store_true", help="bez przypinania do rdzenia P")
+    ap.add_argument("--only", type=str, default=None,
+                    help="uruchom tylko wybrane benchmarki (np. m2,m4); pozostale wyniki wczytaj z results.json")
     ap.add_argument("--report-only", action="store_true",
                     help="bez pomiarow: odtworz CSV, LaTeX i wykresy z istniejacego results.json")
     args = ap.parse_args()
@@ -75,14 +78,23 @@ def main() -> int:
         export_all(results, args.out)
         return 0
 
+    only_set: set[str] | None = None
+    if args.only is not None:
+        only_set = {part.strip().lower() for part in args.only.split(",") if part.strip()}
+        unknown = only_set - {"m1", "m2", "m3", "m4"}
+        if not only_set or unknown:
+            raise SystemExit(f"--only przyjmuje podzbior m1,m2,m3,m4 (podano: {args.only!r})")
+        if not (args.out / "results.json").is_file():
+            raise SystemExit(f"--only wymaga istniejacego {args.out / 'results.json'} do wczytania pozostalych sekcji")
+
     setup_logging(args.out)
     log = logging.getLogger("hybrid2")
     t_start = time.time()
 
     from hybrid2 import __version__
-    from hybrid2.benchmarks import BenchConfig, run_all
+    from hybrid2.benchmarks import (BenchConfig, bench_dataplane, bench_otp, bench_session, bench_smart_grid, run_all)
     from hybrid2.clavis_log import analyze_clavis
-    from hybrid2.h1_common import KB, MB, pin_to_performance_core
+    from hybrid2.h1_common import KB, MB, NonceAuditLog, SMART_GRID_RATE_HZ, pin_to_performance_core, write_json
     from hybrid2.eve_sim import run_eve
     from hybrid2.key_budget import key_budget
     from hybrid2.kms_dynamics import run_kms_dynamics
@@ -99,15 +111,6 @@ def main() -> int:
     data_files = ensure_data(args.data_dir, CLAVIS_DIR if CLAVIS_DIR.exists() else None)
     check_key_file(args.data_dir / KEY_FILE)
 
-    log.info("=== Logi Clavis II (sesja z pracy) ===")
-    clavis, session = analyze_clavis(args.data_dir, LOG_FILE, IDS_FILE, 8 * data_files[KEY_FILE]["bytes"])
-
-    mc_pulses = 400_000 if args.quick else args.mc_pulses
-    verification = verify_hybrid2(args.data_dir, clavis, mc_pulses, args.seed)
-    if not verification["all_passed"]:
-        failed = [f"{r['no']}. {r['test']}" for r in verification["checks"] if not r["ok"]]
-        raise SystemExit(f"verify_hybrid2: niezaliczone testy ({', '.join(failed)}) - pomiary przerwane")
-
     pool_path = args.eqrng_pool if args.eqrng_pool.is_absolute() else (BASE_DIR / args.eqrng_pool)
     if pool_path.name != "pool_5q.bin" or not pool_path.is_file():
         raise SystemExit(f"--eqrng-pool musi wskazywac istniejacy plik pool_5q.bin, jest: {pool_path}")
@@ -119,12 +122,143 @@ def main() -> int:
     else:
         cfg = BenchConfig(n=args.n, warmup=args.warmup, dataplane_bytes=args.dataplane_mb * MB,
                           dataplane_reps=args.reps, hash_alg=args.hash, kems=kems)
+
+    if only_set is not None:
+        prev_path = args.out / "results.json"
+        results = json.loads(prev_path.read_text(encoding="utf-8"))
+        skr_device_bps = float(results["clavis"]["stats"]["SKR_urzadzenie_bps"])
+        bench_link = QKDLink.from_data_dir(args.data_dir, "benchmark")
+        otp_pool = QKDBytePool(bench_link.raw, "QKD-OTP")
+        eq_pool = EQRNGPool(pool_path.parent)
+        nonce_audit = NonceAuditLog()
+        log.info("=== Tryb czesciowy --only %s (wczytano %s) ===", ",".join(sorted(only_set)), prev_path)
+        log.info("=== Benchmarki (bufor KMS %d kluczy, pula OTP %d B, EQRNG %d B) ===",
+                 bench_link.n_keys, otp_pool.size, eq_pool.size)
+        bench = dict(results["benchmarks"])
+        m2_pairs = m4_pairs = 0
+        if "m1" in only_set:
+            log.info("--- M1: handshake i rotacja (N=%d, warmup=%d, hash=%s) ---", cfg.n, cfg.warmup, cfg.hash_alg)
+            session_row, elementary, handshakes, samples, chain_verify, chain_verify_us = bench_session(
+                bench_link, eq_pool, cfg)
+            bench.update({
+                "session": session_row, "handshakes": handshakes, "elementary": elementary,
+                "chain_verify": chain_verify, "chain_verify_us": chain_verify_us,
+                "session_samples_us": (samples / 1e3).tolist(),
+            })
+        if "m2" in only_set:
+            log.info("--- M2: warstwa danych (%d MiB, rekordy 16 KiB, reps=%d, kem=%s) ---",
+                     cfg.dataplane_bytes // MB, cfg.dataplane_reps, ",".join(cfg.kems))
+            r0 = nonce_audit.records
+            bench["dataplane"] = bench_dataplane(bench_link, eq_pool, cfg, audit=nonce_audit)
+            m2_pairs = nonce_audit.records - r0
+        if "m3" in only_set:
+            log.info("--- M3: OTP vs AES na buforach %d B i %d B ---", otp_pool.size, eq_pool.size)
+            bench["otp"] = bench_otp(otp_pool, eq_pool, cfg)
+        if "m4" in only_set:
+            log.info("--- M4: Smart Grid (ramka 160 B, limit 3 ms, %d ramek/s) ---", SMART_GRID_RATE_HZ)
+            r1 = nonce_audit.records
+            bench["smart_grid"] = bench_smart_grid(bench_link, otp_pool, eq_pool, cfg, skr_device_bps,
+                                                   audit=nonce_audit)
+            m4_pairs = nonce_audit.records - r1
+
+        def _reason_module(reason: str) -> str | None:
+            if reason.startswith("benchmark M1 "):
+                return "m1"
+            if reason.startswith("benchmark M2 "):
+                return "m2"
+            if reason.startswith("benchmark OTP M3 "):
+                return "m3"
+            if reason.startswith("benchmark M4 "):
+                return "m4"
+            return None
+
+        def _merge_pool(prev_block: dict | None, new_block: dict) -> dict:
+            kept = {k: v for k, v in (prev_block or {}).get("reset_reasons", {}).items()
+                    if _reason_module(k) not in only_set}
+            merged_reasons = {**kept, **new_block["reset_reasons"]}
+            out_block = dict(prev_block or new_block)
+            out_block.update(new_block)
+            out_block["reset_reasons"] = merged_reasons
+            out_block["reset_count"] = sum(merged_reasons.values())
+            out_block["partial_run"] = {
+                "only": sorted(only_set),
+                "reset_count": new_block["reset_count"],
+                "reset_reasons": new_block["reset_reasons"],
+            }
+            return out_block
+
+        bench["kms_link"] = _merge_pool(bench.get("kms_link"), bench_link.stats())
+        bench["otp_pool"] = _merge_pool(bench.get("otp_pool"), otp_pool.stats())
+        bench["eqrng_pool"] = _merge_pool(bench.get("eqrng_pool"), eq_pool.stats())
+        audit_summary = {
+            **nonce_audit.summary(),
+            "scope": [m.upper() for m in ("m2", "m4") if m in only_set],
+            "m2_pairs": m2_pairs,
+            "m4_pairs": m4_pairs,
+            "kms_resets": bench_link.reset_count,
+            "kms_reset_reasons": bench_link.stats()["reset_reasons"],
+            "eqrng_resets": eq_pool.reset_count,
+            "eqrng_reset_reasons": eq_pool.stats()["reset_reasons"],
+            "otp_resets": otp_pool.reset_count,
+            "otp_reset_reasons": otp_pool.stats()["reset_reasons"],
+        }
+        bench["nonce_audit"] = audit_summary
+        log.info("--- Audyt unikalnosci par (SHA-256(klucz), nonce) ---")
+        log.info("  zakres %s: %d par (%d unikalnych), powtorzenia = %d (M2: %d, M4: %d)",
+                 ",".join(audit_summary["scope"]), audit_summary["pairs_total"], audit_summary["unique_pairs"],
+                 audit_summary["duplicates"], m2_pairs, m4_pairs)
+        log.info("  odtworzenia pul w tym przebiegu: KMS %d %s; OTP QKD %d %s; EQRNG %d %s",
+                 bench_link.reset_count, bench_link.stats()["reset_reasons"],
+                 otp_pool.reset_count, otp_pool.stats()["reset_reasons"],
+                 eq_pool.reset_count, eq_pool.stats()["reset_reasons"])
+        if nonce_audit.duplicates != 0:
+            raise SystemExit(f"nonce_audit: wykryto {nonce_audit.duplicates} powtorzen par (klucz, nonce)")
+
+        results["benchmarks"] = bench
+        results.setdefault("verification", {})["nonce_audit"] = audit_summary
+        results.setdefault("meta", {})["partial_update"] = {
+            "only": sorted(only_set),
+            "generated": datetime.datetime.now().isoformat(timespec="seconds"),
+            "runtime_s": round(time.time() - t_start, 1),
+            "pinning": pinning,
+            "cli": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
+        }
+        log.info("=== Kontrola z sekcja 5 ===")
+        results["control_checks"] = control_report(results)
+        write_json(results, prev_path)
+        log.info("Zaktualizowano %s (tylko %s) w %.1f s. Uruchom --report-only, aby odswiezyc raporty.",
+                 prev_path, ",".join(sorted(only_set)), time.time() - t_start)
+        return 0
+
+    log.info("=== Logi Clavis II (sesja z pracy) ===")
+    clavis, session = analyze_clavis(args.data_dir, LOG_FILE, IDS_FILE, 8 * data_files[KEY_FILE]["bytes"])
+
+    mc_pulses = 400_000 if args.quick else args.mc_pulses
+    verification = verify_hybrid2(args.data_dir, clavis, mc_pulses, args.seed)
+    if not verification["all_passed"]:
+        failed = [f"{r['no']}. {r['test']}" for r in verification["checks"] if not r["ok"]]
+        raise SystemExit(f"verify_hybrid2: niezaliczone testy ({', '.join(failed)}) - pomiary przerwane")
+
     bench_link = QKDLink.from_data_dir(args.data_dir, "benchmark")
     otp_pool = QKDBytePool(bench_link.raw, "QKD-OTP")
     eq_pool = EQRNGPool(pool_path.parent)
+    nonce_audit = NonceAuditLog()
     log.info("=== Benchmarki (bufor KMS %d kluczy, pula OTP %d B, EQRNG %d B) ===",
              bench_link.n_keys, otp_pool.size, eq_pool.size)
-    bench = run_all(bench_link, otp_pool, eq_pool, cfg, clavis["stats"]["SKR_urzadzenie_bps"])
+    bench = run_all(bench_link, otp_pool, eq_pool, cfg, clavis["stats"]["SKR_urzadzenie_bps"], audit=nonce_audit)
+    verification["nonce_audit"] = {
+        **bench["nonce_audit"],
+        "kms_resets": bench_link.reset_count,
+        "kms_reset_reasons": bench_link.stats()["reset_reasons"],
+        "eqrng_resets": eq_pool.reset_count,
+        "eqrng_reset_reasons": eq_pool.stats()["reset_reasons"],
+        "otp_resets": otp_pool.reset_count,
+        "otp_reset_reasons": otp_pool.stats()["reset_reasons"],
+    }
+    log.info("  audyt nonce (M2+M4): %d par, powtorzenia = %d",
+             nonce_audit.records, nonce_audit.duplicates)
+    if nonce_audit.duplicates != 0:
+        raise SystemExit(f"nonce_audit: wykryto {nonce_audit.duplicates} powtorzen par (klucz, nonce)")
     log.info("--- skrot M1 (mediana / p99 / max, us) ---")
     for row in bench["handshakes"]:
         log.info("  M1 %-16s %8.1f / %8.1f / %8.1f", row["suite"], row["median_us"], row["p99_us"], row["max_us"])

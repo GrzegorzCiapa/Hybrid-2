@@ -544,13 +544,15 @@ def _odra(r, field):
 
 
 def _nonce_duplicates(r):
+    audit = r.get("verification", {}).get("nonce_audit")
+    extra = float(audit["duplicates"]) if isinstance(audit, dict) and "duplicates" in audit else 0.0
     row = next(c for c in r["verification"]["checks"] if c["no"] == 24)
     if not row["ok"]:
-        return 1.0
+        return max(1.0, extra)
     match = re.search(r"duplicates=(\d+)", row.get("detail") or "")
     if not match:
         raise KeyError("brak duplicates w tescie 24")
-    return float(match.group(1))
+    return float(match.group(1)) + extra
 
 
 def _dp0(rows):

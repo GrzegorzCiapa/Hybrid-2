@@ -1080,14 +1080,16 @@ def fig6_initial_stock(res: dict, path: Path) -> None:
 # Liczby do tekstu
 
 def _nonce_duplicates(res: dict):
+    audit = res.get("verification", {}).get("nonce_audit")
+    extra = int(audit["duplicates"]) if isinstance(audit, dict) and "duplicates" in audit else 0
     for row in res.get("verification", {}).get("checks", []):
         if row.get("no") != 24:
             continue
         detail = row.get("detail") or ""
         if "duplicates=" not in detail:
             return None
-        return int(detail.split("duplicates=", 1)[1].split(",", 1)[0])
-    return None
+        return int(detail.split("duplicates=", 1)[1].split(",", 1)[0]) + extra
+    return extra if isinstance(audit, dict) and "duplicates" in audit else None
 
 
 def _reset_summary(res: dict) -> dict:
@@ -1245,7 +1247,14 @@ def build_headline(res: dict) -> dict:
     put("saldo_50", shares["50"]["end_saldo"], "porcji", "model", "saldo koncowe QKD przy 50% materialu")
     put("odra_wall_bps", odra["wall_bps"], "bit/s", "zmierzone", "Odra 5 B_5q, czas rzeczywisty kampanii")
     put("odra_pokrycie", odra["coverage_wall"], "x", "model", "pokrycie 894,07 bit/s przez czas rzeczywisty B_5q")
-    put("nonce_duplicates", _nonce_duplicates(res), "", "weryfikacja", "NonceAuditLog.duplicates, test 24")
+    put("nonce_duplicates", _nonce_duplicates(res), "", "weryfikacja",
+        "NonceAuditLog.duplicates (test 24 oraz audyt M2+M4)")
+    nonce_audit = res.get("verification", {}).get("nonce_audit")
+    if isinstance(nonce_audit, dict):
+        put("nonce_audit_m2_m4_pairs", nonce_audit.get("pairs_total"), "par", "audyt",
+            "liczba par (SHA-256(klucz), nonce) zaudytowanych w calym M2 i M4")
+        put("nonce_audit_m2_m4_duplicates", nonce_audit.get("duplicates"), "par", "audyt",
+            "liczba powtorzen par (SHA-256(klucz), nonce) w M2 i M4")
     out["regime_summary"] = _regime_summary(res)
     out["resety"] = _reset_summary(res)
     out["zastrzezenia_metodyczne"] = list(METHOD_CAVEATS)

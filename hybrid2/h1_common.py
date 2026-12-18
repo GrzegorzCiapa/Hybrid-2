@@ -224,21 +224,56 @@ def tls13_traffic_keys(shared_secret: bytes, transcript_hash: bytes,
 
 
 class NonceAuditLog:
-    """Pairs (SHA-256(key), nonce) passed to RecordProtector.seal. `duplicates` counts reuse."""
+    """Pairs (SHA-256(key), nonce) used in AES-GCM. `duplicates` counts any key-nonce reuse."""
+
+    MAX_LOGGED_ERRORS = 10
 
     def __init__(self) -> None:
         self._seen: set[tuple[bytes, bytes]] = set()
         self.duplicates = 0
         self.records = 0
 
-    def observe(self, key: bytes, nonce: bytes) -> None:
-        token = (hashlib.sha256(key).digest(), bytes(nonce))
+    @property
+    def unique_records(self) -> int:
+        return len(self._seen)
+
+    def _record_token(self, token: tuple[bytes, bytes]) -> None:
         self.records += 1
         if token in self._seen:
             self.duplicates += 1
-            log.error("powtorzenie pary (klucz, nonce) w AES-GCM (rekord %d)", self.records)
+            if self.duplicates <= self.MAX_LOGGED_ERRORS:
+                log.error("powtorzenie pary (klucz, nonce) w AES-GCM (rekord %d, duplikat #%d)",
+                          self.records, self.duplicates)
         else:
             self._seen.add(token)
+
+    def observe(self, key: bytes, nonce: bytes) -> None:
+        self._record_token((hashlib.sha256(key).digest(), bytes(nonce)))
+
+    def observe_span(self, key: bytes, iv: int, count: int, start_seq: int = 0) -> None:
+        """Register `count` sequential TLS 1.3 nonces `(iv ^ seq)` for one key outside timed loops."""
+        if count <= 0:
+            return
+        key_hash = hashlib.sha256(key).digest()
+        seen = self._seen
+        for seq in range(start_seq, start_seq + count):
+            token = (key_hash, (iv ^ seq).to_bytes(12, "big"))
+            self.records += 1
+            if token in seen:
+                self.duplicates += 1
+                if self.duplicates <= self.MAX_LOGGED_ERRORS:
+                    log.error("powtorzenie pary (klucz, nonce) w AES-GCM (rekord %d, duplikat #%d)",
+                              self.records, self.duplicates)
+            else:
+                seen.add(token)
+
+    def summary(self) -> dict:
+        return {
+            "pairs_total": self.records,
+            "unique_pairs": len(self._seen),
+            "duplicates": self.duplicates,
+            "passed": self.duplicates == 0,
+        }
 
 
 class RecordProtector:

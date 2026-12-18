@@ -252,16 +252,23 @@ def qkd_psk_handshake(link: QKDLink, tamper_server_psk: Callable[[bytes], bytes]
     return PSKHandshakeResult(t_kme, ks, bf, pc() - wall0, client_keys, server_keys, key_id, lengths, alg.name)
 
 
-def rekey_from_qkd(link: QKDLink, context: bytes, hash_alg=_SHA384):
-    """Next QKD key from the KMS -> HKDF -> AES-256-GCM on both sides. seq starts at 0 with the new key."""
+def rekey_from_qkd(link: QKDLink, context: bytes, hash_alg=_SHA384, *,
+                   out_keys: list[TrafficKeys] | None = None):
+    """Next QKD key from the KMS -> HKDF -> AES-256-GCM on both sides.
+
+    `link.reset_count` is mixed into the HKDF context so a buffer reload in benchmarks never re-derives
+    the same traffic key and IV with `seq` restarted from 0.
+    """
     alg = resolve_hash(hash_alg)
     got = link.kme_a.get_key("SAE-B")["keys"][0]
     key_id = got["key_ID"]
     psk_a = base64.b64decode(got["key"])
     psk_b = base64.b64decode(link.kme_b.get_key_with_key_ids("SAE-A", [key_id])["keys"][0]["key"])
-    ctx = context + key_id.encode("ascii")
+    ctx = context + key_id.encode("ascii") + link.reset_count.to_bytes(4, "big")
     ka = tls13_traffic_keys(psk_a, ctx, hash_alg=alg)
     kb = tls13_traffic_keys(psk_b, ctx, hash_alg=alg)
+    if out_keys is not None:
+        out_keys.append(ka)
     return AESGCM(ka.key), int.from_bytes(ka.iv, "big"), AESGCM(kb.key), int.from_bytes(kb.iv, "big"), key_id
 
 
@@ -863,8 +870,11 @@ def classical_a2_handshake(a2=None, hash_alg=_SHA384, audit: NonceAuditLog | Non
     )
 
 
-def _T(label: bytes, session_id: bytes, epoch: int, key_id: str | None, ek: bytes, ct: bytes, digest) -> bytes:
+def _T(label: bytes, session_id: bytes, epoch: int, key_id: str | None, ek: bytes, ct: bytes, digest,
+       reset_tag: bytes = b"") -> bytes:
     parts = [label, session_id, epoch.to_bytes(8, "big")]
+    if reset_tag:
+        parts.append(reset_tag)
     if key_id is not None:
         parts.append(key_id.encode("ascii"))
     parts.extend((ek, ct))
@@ -883,7 +893,8 @@ def _expand_epoch(prk: bytes, transcript: bytes, alg):
 def _finish_epoch(*, label: bytes, session_id: bytes, epoch: int, key_id: str | None, ek: bytes, ct: bytes,
                   ikm_c: bytes, ikm_s: bytes, server_key_id: str | None, server_ek: bytes, server_ct: bytes,
                   prev_chain: bytes, alg, digest, audit, events: list, events_from: int, mode: str,
-                  mode_tag: bytes, qkd_bytes: int, eqrng: int, t_kme: int, t_pqc: int, wall0: int) -> EpochResult:
+                  mode_tag: bytes, qkd_bytes: int, eqrng: int, t_kme: int, t_pqc: int, wall0: int,
+                  reset_tag: bytes = b"") -> EpochResult:
     if label == _HYBRID_REKEY:
         if key_id is None or server_key_id is None or len(ikm_c) != 64 or len(ikm_s) != 64:
             raise RuntimeError("H2-HYB-REKEY-v1 wymaga key_ID oraz IKM = SS_QKD || SS_MLKEM")
@@ -896,8 +907,8 @@ def _finish_epoch(*, label: bytes, session_id: bytes, epoch: int, key_id: str | 
         raise ValueError(f"prev_chain_secret ma {len(prev_chain)} B, skrot ma {alg.digest_size} B")
     pc = time.perf_counter_ns
     t0 = pc()
-    t_c = _T(label, session_id, epoch, key_id, ek, ct, digest)
-    t_s = _T(label, session_id, epoch, server_key_id, server_ek, server_ct, digest)
+    t_c = _T(label, session_id, epoch, key_id, ek, ct, digest, reset_tag)
+    t_s = _T(label, session_id, epoch, server_key_id, server_ek, server_ct, digest, reset_tag)
     salt_c = digest(prev_chain + t_c).digest()
     salt_s = digest(prev_chain + t_s).digest()
     prk_c = HKDF.extract(alg, salt_c, ikm_c)
@@ -962,13 +973,16 @@ def rekey_hybrid_qkd_pqc(link: QKDLink, kem, prev_chain_secret: bytes, session_i
     ek, ct, ss_c, ss_s, t_pqc = _kem_share(kem)
     if ss_c != ss_s:
         raise RuntimeError("ML-KEM: strony nie uzgodnily SS w rotacji")
+    eq_resets = getattr(kem.pool, "reset_count", 0)
+    reset_tag = (link.reset_count.to_bytes(4, "big") + eq_resets.to_bytes(4, "big")
+                 if (link.reset_count or eq_resets) else b"")
     if acquired is None:
         return _finish_epoch(
             label=_FALLBACK_REKEY, session_id=session, epoch=epoch, key_id=None, ek=ek, ct=ct,
             ikm_c=ss_c, ikm_s=ss_s, server_key_id=None, server_ek=ek, server_ct=ct,
             prev_chain=prev_chain_secret, alg=alg, digest=digest, audit=audit, events=events,
             events_from=events_from, mode="PQC_ONLY_FALLBACK", mode_tag=_FALLBACK_REKEY, qkd_bytes=0,
-            eqrng=_pool_draw(kem, mark), t_kme=t_kme, t_pqc=t_pqc, wall0=wall0,
+            eqrng=_pool_draw(kem, mark), t_kme=t_kme, t_pqc=t_pqc, wall0=wall0, reset_tag=reset_tag,
         )
     key_id, psk_c, psk_s = acquired
     server_ek = ek if tamper_server_ek is None else tamper_server_ek(ek)
@@ -978,7 +992,7 @@ def rekey_hybrid_qkd_pqc(link: QKDLink, kem, prev_chain_secret: bytes, session_i
         ikm_c=psk_c + ss_c, ikm_s=psk_s + ss_s, server_key_id=server_key_id, server_ek=server_ek, server_ct=ct,
         prev_chain=prev_chain_secret, alg=alg, digest=digest, audit=audit, events=events, events_from=events_from,
         mode="H2-HYB", mode_tag=_HYBRID_REKEY, qkd_bytes=32, eqrng=_pool_draw(kem, mark),
-        t_kme=t_kme, t_pqc=t_pqc, wall0=wall0,
+        t_kme=t_kme, t_pqc=t_pqc, wall0=wall0, reset_tag=reset_tag,
     )
 
 
@@ -993,11 +1007,13 @@ def rekey_mlkem_only(kem, prev_chain_secret: bytes, session_id: bytes | str, epo
     wall0 = time.perf_counter_ns()
     mark = _pool_mark(kem, None)
     ek, ct, ss_c, ss_s, t_pqc = _kem_share(kem)
+    eq_resets = getattr(kem.pool, "reset_count", 0)
+    reset_tag = eq_resets.to_bytes(4, "big") if eq_resets else b""
     return _finish_epoch(
         label=_MLKEM_REKEY, session_id=_sid(session_id), epoch=epoch, key_id=None, ek=ek, ct=ct,
         ikm_c=ss_c, ikm_s=ss_s, server_key_id=None, server_ek=ek, server_ct=ct, prev_chain=prev_chain_secret,
         alg=alg, digest=digest, audit=audit, events=events, events_from=0, mode="H1-MLKEM", mode_tag=_MLKEM_REKEY,
-        qkd_bytes=0, eqrng=_pool_draw(kem, mark), t_kme=0, t_pqc=t_pqc, wall0=wall0,
+        qkd_bytes=0, eqrng=_pool_draw(kem, mark), t_kme=0, t_pqc=t_pqc, wall0=wall0, reset_tag=reset_tag,
     )
 
 

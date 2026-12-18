@@ -1,54 +1,54 @@
 {
   "aes_bez_rotacji_Gbps": {
-    "wartosc": 48.749498267932466,
+    "wartosc": 49.00402185173859,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM bez rotacji"
   },
   "aes_co_64MiB_Gbps": {
-    "wartosc": 46.420837505296014,
+    "wartosc": 48.21807642651375,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 64 MiB"
   },
   "spadek_co_64MiB_pct": {
-    "wartosc": 4.7767891883479185,
+    "wartosc": 1.6038386147217087,
     "jednostka": "%",
     "zrodlo": "zmierzone",
     "opis": "spadek przepustowosci przy wymianie co 64 MiB wzgledem braku rotacji"
   },
   "aes_hyb768_co_64MiB_Gbps": {
-    "wartosc": 47.354284366021076,
+    "wartosc": 46.824595539255554,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, QKD + ML-KEM-768 co 64 MiB"
   },
   "aes_co_16MiB_Gbps": {
-    "wartosc": 47.09538556008299,
+    "wartosc": 47.28775723304509,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 16 MiB"
   },
   "aes_co_1MiB_Gbps": {
-    "wartosc": 37.783796706670586,
+    "wartosc": 37.19088721939933,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 1 MiB"
   },
   "spadek_co_1MiB_pct": {
-    "wartosc": 22.493978299003636,
+    "wartosc": 24.10645940057704,
     "jednostka": "%",
     "zrodlo": "zmierzone",
     "opis": "spadek przepustowosci przy wymianie co 1 MiB wzgledem braku rotacji"
   },
   "aes_hyb768_co_1MiB_Gbps": {
-    "wartosc": 21.52790276030415,
+    "wartosc": 19.271592406530942,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, QKD + ML-KEM-768 co 1 MiB"
   },
   "aes_co_256KiB_Gbps": {
-    "wartosc": 23.629075680737124,
+    "wartosc": 22.63916893850744,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 256 KiB"
@@ -339,7 +339,19 @@
     "wartosc": 0.0,
     "jednostka": "",
     "zrodlo": "weryfikacja",
-    "opis": "NonceAuditLog.duplicates, test 24"
+    "opis": "NonceAuditLog.duplicates (test 24 oraz audyt M2+M4)"
+  },
+  "nonce_audit_m2_m4_pairs": {
+    "wartosc": 1700421.0,
+    "jednostka": "par",
+    "zrodlo": "audyt",
+    "opis": "liczba par (SHA-256(klucz), nonce) zaudytowanych w calym M2 i M4"
+  },
+  "nonce_audit_m2_m4_duplicates": {
+    "wartosc": 0.0,
+    "jednostka": "par",
+    "zrodlo": "audyt",
+    "opis": "liczba powtorzen par (SHA-256(klucz), nonce) w M2 i M4"
   },
   "regime_summary": {
     "pytanie": "Dla jakich rozmiarów transferu i parametrów łącza decyduje koszt uzgadniania klucza i sieci, a dla jakich dostępność materiału kluczowego i odstępy między dostawami.",
@@ -542,10 +554,10 @@
       "zrodlo": "zmierzone"
     },
     "otp_qkd": {
-      "liczba": 1054,
+      "liczba": 1053,
       "powody": {
         "benchmark OTP M3 (QKD Clavis II, 131264 B)": 1050,
-        "benchmark M4 OTP na ramke": 4
+        "benchmark M4 OTP na ramke": 3
       },
       "zrodlo": "zmierzone"
     },
@@ -557,11 +569,11 @@
         "benchmark M1 H2-HYB-L5+DSA": 1,
         "benchmark M1 rekey_hybrid L3": 1,
         "benchmark M1 rekey_hybrid L5": 1,
-        "benchmark M2 ML-KEM-768": 4,
+        "benchmark M2 QKD + ML-KEM-768": 4,
         "benchmark M2 QKD + ML-KEM-1024": 4,
-        "benchmark M2 QKD + ML-KEM-768": 3,
-        "benchmark M4 ML-KEM-768 na ramke": 2,
-        "benchmark M4 QKD+ML-KEM na ramke": 1
+        "benchmark M2 ML-KEM-768": 3,
+        "benchmark M4 ML-KEM-768 na ramke": 1,
+        "benchmark M4 QKD+ML-KEM na ramke": 2
       },
       "zrodlo": "zmierzone"
     }

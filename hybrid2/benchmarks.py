@@ -1,7 +1,8 @@
 """Pomiary M1-M4. Statystyki sesji i rotacji biora sie z rozkladu total_ns pojedynczej proby.
 
 M3 trzyma jeden klucz AES-256-GCM na caly pomiar danego bufora i tylko zwieksza seq.
-M2 zeruje seq wylacznie razem z nowym kluczem. Resety pul sa poza oknem perf_counter.
+M2 i M4 separuja klucze oraz IV miedzy seriami, wariantami i powtorzeniami (HKDF z etykieta serii
+oraz licznikiem odtworzen puli KMS/EQRNG). Resety pul i audyt par (klucz, nonce) sa poza stoperem.
 """
 
 from __future__ import annotations
@@ -19,9 +20,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from .h1_common import (KB, MB, RECORD_16K, SMART_GRID_FRAME, SMART_GRID_LIMIT_US, SMART_GRID_RATE_HZ, OTPCipher,
-                        RecordProtector, _size_short, measure_ns, quiet_measurement_window, summarize,
-                        tls13_traffic_keys, tls_record_aad)
+from .h1_common import (KB, MB, RECORD_16K, SMART_GRID_FRAME, SMART_GRID_LIMIT_US, SMART_GRID_RATE_HZ, NonceAuditLog,
+                        OTPCipher, RecordProtector, TrafficKeys, _size_short, hkdf_expand_label, measure_ns,
+                        quiet_measurement_window, summarize, tls13_traffic_keys, tls_record_aad)
 from .pqc_kem import POOL_BYTES, ClassicalA2, EQRNGPool, PQC_KEM, PQC_SIG
 from .qkd_kms import KEY_SIZE_B, QKDBytePool, QKDLink
 from .session import (classical_a2_handshake, hybrid_qkd_pqc_handshake, pqc_only_handshake, qkd_psk_handshake,
@@ -294,13 +295,15 @@ def _period_label(period: int | None) -> str:
     return "brak rotacji" if period is None else f"co {_size_short(period)}"
 
 
-def bench_dataplane(link: QKDLink, eq: EQRNGPool, cfg: BenchConfig) -> list[dict]:
+def bench_dataplane(link: QKDLink, eq: EQRNGPool, cfg: BenchConfig,
+                    audit: NonceAuditLog | None = None) -> list[dict]:
     payload = os.urandom(RECORD_16K)
     aad = tls_record_aad(RECORD_16K + 16)
     out = bytearray(RECORD_16K + 16)
     n_records = cfg.dataplane_bytes // RECORD_16K
     kems = {name: PQC_KEM(name, eq) for name in cfg.kems}
     alg = cfg.hash_alg
+    m2_base = os.urandom(32)
     jobs: list[tuple] = []
     for period in cfg.rekey_periods:
         if period is None:
@@ -316,28 +319,37 @@ def bench_dataplane(link: QKDLink, eq: EQRNGPool, cfg: BenchConfig) -> list[dict
             jobs.append(("QKD + ML-KEM-1024", "ML-KEM-1024", "hybrid", period))
 
     rows = []
-    for label, kem_name, kind, period in jobs:
+    for job_idx, (label, kem_name, kind, period) in enumerate(jobs):
         recs_per_key = 0 if period is None else period // RECORD_16K
         expected = 0 if not recs_per_key else (n_records - 1) // recs_per_key
         installs = expected + (0 if kind == "none" else 1)
         qkd_each = KEY_SIZE_B if kind in ("qkd", "hybrid") else 0
         eq_each = EQRNG_EPOCH_B if kind in ("kem", "hybrid") else 0
-        chain = os.urandom(48)
+        chain_base = os.urandom(48)
         epoch = 1
+        series_tag = b"m2"
+        rep_chain = chain_base
+        installed: list[tuple[bytes, int]] | None = None
+        qkd_sink: list[TrafficKeys] | None = None
 
-        def install(kind=kind, kem_name=kem_name, chain=chain) -> tuple:
+        def install(kind=kind, kem_name=kem_name) -> tuple:
             nonlocal epoch
             if kind == "qkd":
-                aead, iv, _, _, _ = rekey_from_qkd(link, b"m2", alg)
+                aead, iv, _, _, _ = rekey_from_qkd(link, series_tag, alg, out_keys=qkd_sink)
+                if installed is not None and qkd_sink:
+                    installed.append((qkd_sink[-1].key, iv))
                 return aead, iv, KEY_SIZE_B, 0
             kem = kems[kem_name]
             if kind == "kem":
-                ep = rekey_mlkem_only(kem, chain, SESSION, epoch, alg)
+                ep = rekey_mlkem_only(kem, rep_chain, SESSION, epoch, alg)
             else:
-                ep = rekey_hybrid_qkd_pqc(link, kem, chain, SESSION, epoch, alg)
+                ep = rekey_hybrid_qkd_pqc(link, kem, rep_chain, SESSION, epoch, alg)
             epoch += 1
             key = ep.client_keys.client_write
-            return AESGCM(key.key), int.from_bytes(key.iv, "big"), ep.qkd_bytes, ep.eqrng_draw_B
+            iv_int = int.from_bytes(key.iv, "big")
+            if installed is not None:
+                installed.append((key.key, iv_int))
+            return AESGCM(key.key), iv_int, ep.qkd_bytes, ep.eqrng_draw_B
 
         times, rekey_counts, qkd_used, eq_used = [], [], [], []
         kms0, eq0 = link.reset_count, eq.reset_count
@@ -346,10 +358,17 @@ def bench_dataplane(link: QKDLink, eq: EQRNGPool, cfg: BenchConfig) -> list[dict
                 link.reset(f"benchmark M2 {label}")
             if eq_each and eq.bytes_remaining < installs * eq_each:
                 eq.reset(f"benchmark M2 {label}")
+            series_tag = f"m2-v{job_idx}-r{rep}".encode("ascii")
+            rep_chain = hkdf_expand_label(chain_base, series_tag, b"", len(chain_base), alg)
+            installed = [] if audit is not None else None
+            qkd_sink = [] if (audit is not None and kind == "qkd") else None
             epoch = 1
             if kind == "none":
-                keys = tls13_traffic_keys(os.urandom(32), b"init", hash_alg=alg)
-                aead, iv, q0, e0 = AESGCM(keys.key), int.from_bytes(keys.iv, "big"), 0, 0
+                keys = tls13_traffic_keys(m2_base, series_tag, hash_alg=alg)
+                iv = int.from_bytes(keys.iv, "big")
+                if installed is not None:
+                    installed.append((keys.key, iv))
+                aead, q0, e0 = AESGCM(keys.key), 0, 0
                 rekey = None
             else:
                 aead, iv, q0, e0 = install()
@@ -360,6 +379,17 @@ def bench_dataplane(link: QKDLink, eq: EQRNGPool, cfg: BenchConfig) -> list[dict
                 dt, rk, q_in, e_in = _stream(aead, iv, n_records, recs_per_key, payload, aad, out, rekey)
             finally:
                 gc.enable()
+            if installed is not None and audit is not None and n_records > 0:
+                if len(installed) != rk + 1:
+                    raise RuntimeError(f"audyt M2 {label}: zainstalowano {len(installed)} kluczy przy {rk} rotacjach")
+                if rk == 0:
+                    k_b, iv_i = installed[0]
+                    audit.observe_span(k_b, iv_i, n_records)
+                else:
+                    for k_b, iv_i in installed[:-1]:
+                        audit.observe_span(k_b, iv_i, recs_per_key)
+                    k_b, iv_i = installed[-1]
+                    audit.observe_span(k_b, iv_i, n_records - rk * recs_per_key)
             if rep == 0:
                 continue
             times.append(dt)
@@ -381,9 +411,11 @@ def bench_dataplane(link: QKDLink, eq: EQRNGPool, cfg: BenchConfig) -> list[dict
             "max_s": float(np.max(times)) / 1e9, "throughput_MBps": mbps, "throughput_Gbps": mbps * 8 / 1e3,
             "zrodlo": "zmierzone",
         })
-        log.info("  AES-256-GCM %-20s %-14s %8.1f MB/s  %6.2f Gb/s  (wymian: %d, QKD %d B, EQRNG %d B)",
+        log.info("  AES-256-GCM %-20s %-14s %8.1f MB/s  %6.2f Gb/s  (wymian: %d, QKD %d B, EQRNG %d B, "
+                 "odtworzenia KMS %d, EQRNG %d)",
                  label, rows[-1]["rekey_label"], mbps, rows[-1]["throughput_Gbps"], rekey_counts[0],
-                 rows[-1]["qkd_key_B_used"], rows[-1]["eqrng_B_used"])
+                 rows[-1]["qkd_key_B_used"], rows[-1]["eqrng_B_used"],
+                 rows[-1]["kms_resets"], rows[-1]["eqrng_resets"])
     return rows
 
 
@@ -466,67 +498,104 @@ def _sg_row(name: str, ns: np.ndarray, qkd_B: int, eq_B: int, wire: int, qkd_sto
 
 
 def bench_smart_grid(link: QKDLink, qkd_pool: QKDBytePool, eq: EQRNGPool, cfg: BenchConfig,
-                     skr_device_bps: float) -> list[dict]:
+                     skr_device_bps: float, audit: NonceAuditLog | None = None) -> list[dict]:
+    kms0, eq0, otp0 = link.reset_count, eq.reset_count, qkd_pool.reset_count
     frame = os.urandom(SMART_GRID_FRAME)
     aad = tls_record_aad(SMART_GRID_FRAME + 16)
     alg = cfg.hash_alg
     kem = PQC_KEM("ML-KEM-768", eq)
-    hs = hybrid_qkd_pqc_handshake(link, kem, hash_alg=alg, session_id=b"H2-m4")
-    c_key = hs.client_keys.client_write
-    s_key = hs.server_keys.client_write
-    tx, rx = RecordProtector(c_key), RecordProtector(s_key)
-    ct = tx.seal(frame, aad)
-    if rx.open(ct, aad) != frame:
+    ensure_keys(link, 1, "benchmark M4 handshake H2-HYB")()
+    ensure_eqrng(eq, EQRNG_EPOCH_B, "benchmark M4 handshake H2-HYB")()
+    hs = hybrid_qkd_pqc_handshake(link, kem, hash_alg=alg, audit=audit, session_id=b"H2-m4")
+    session_secret = hs.client_keys.client_write.key
+    if hs.server_keys.client_write.key != session_secret:
+        raise RuntimeError("H2-HYB M4: niezgodny klucz zapisu klienta i serwera")
+
+    # Osobny klucz i IV (HKDF z klucza sesji z etykieta smartgrid-v{wariant}-r0) na kazda serie/wariant.
+    k_probe = tls13_traffic_keys(session_secret, b"smartgrid-v0-r0", hash_alg=alg)
+    tx0, rx0 = RecordProtector(k_probe, audit=audit), RecordProtector(k_probe)
+    ct = tx0.seal(frame, aad)
+    if rx0.open(ct, aad) != frame:
         raise RuntimeError("ramka H2-HYB nie zamyka sie na rozdzielonych RecordProtector")
-    tx, rx = RecordProtector(c_key), RecordProtector(s_key)
     wire = len(ct)
     qkd_stock = link.n_keys * KEY_SIZE_B
     eq_stock = eq.size
     rows_ns = []
 
-    rows_ns.append(("AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)",
-                    measure_ns(lambda: tx.seal(frame, aad), cfg.n_frames, cfg.warmup), 0, 0, wire))
-    tx2, rx2 = RecordProtector(c_key), RecordProtector(s_key)
+    k_v1 = tls13_traffic_keys(session_secret, b"smartgrid-v1-r0", hash_alg=alg)
+    tx = RecordProtector(k_v1)
+    ns_v1 = measure_ns(lambda: tx.seal(frame, aad), cfg.n_frames, cfg.warmup)
+    if audit is not None:
+        audit.observe_span(k_v1.key, tx._iv, tx.seq)
+    rows_ns.append(("AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)", ns_v1, 0, 0, wire))
+
+    k_v2 = tls13_traffic_keys(session_secret, b"smartgrid-v2-r0", hash_alg=alg)
+    tx2, rx2 = RecordProtector(k_v2), RecordProtector(k_v2)
 
     def full_duplex() -> None:
         opened = rx2.open(tx2.seal(frame, aad), aad)
         if opened != frame:
             raise RuntimeError("tx+rx")
 
-    rows_ns.append(("AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)",
-                    measure_ns(full_duplex, cfg.n_frames, cfg.warmup), 0, 0, wire))
+    ns_v2 = measure_ns(full_duplex, cfg.n_frames, cfg.warmup)
+    if audit is not None:
+        audit.observe_span(k_v2.key, tx2._iv, tx2.seq)
+    rows_ns.append(("AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)", ns_v2, 0, 0, wire))
+
+    qkd_used_keys: list[TrafficKeys] | None = [] if audit is not None else None
 
     def qkd_frame() -> None:
-        aead_a, iv_a, aead_b, iv_b, _ = rekey_from_qkd(link, b"frame", alg)
+        aead_a, iv_a, aead_b, iv_b, _ = rekey_from_qkd(
+            link, b"smartgrid-v3-r0", alg, out_keys=qkd_used_keys)
         sealed = aead_a.encrypt(iv_a.to_bytes(12, "big"), frame, aad)
         if aead_b.decrypt(iv_b.to_bytes(12, "big"), sealed, aad) != frame:
             raise RuntimeError("ramka QKD")
 
-    rows_ns.append(("Nowy klucz QKD na ramkę (32 B QKD)",
-                    measure_ns(qkd_frame, cfg.n_frames_pqc, cfg.warmup,
-                               ensure_keys(link, 1, "benchmark M4 klucz QKD na ramke")),
-                    KEY_SIZE_B, 0, wire))
-    chain = hs.chain_secret
+    ns_v3 = measure_ns(qkd_frame, cfg.n_frames_pqc, cfg.warmup,
+                       ensure_keys(link, 1, "benchmark M4 klucz QKD na ramke"))
+    if qkd_used_keys is not None and audit is not None:
+        for tk in qkd_used_keys:
+            audit.observe(tk.key, tk.iv)
+    rows_ns.append(("Nowy klucz QKD na ramkę (32 B QKD)", ns_v3, KEY_SIZE_B, 0, wire))
+
+    chain_v4 = hkdf_expand_label(hs.chain_secret, b"smartgrid-v4-r0", b"", len(hs.chain_secret), alg)
+    kem_epoch = 1
+    kem_used_keys: list[TrafficKeys] | None = [] if audit is not None else None
 
     def kem_frame() -> None:
-        ep = rekey_mlkem_only(kem, chain, b"H2-m4", 1, alg)
-        aead_a = AESGCM(ep.client_keys.client_write.key)
+        nonlocal kem_epoch
+        ep = rekey_mlkem_only(kem, chain_v4, b"H2-m4-v4", kem_epoch, alg)
+        kem_epoch += 1
+        cw = ep.client_keys.client_write
+        if kem_used_keys is not None:
+            kem_used_keys.append(cw)
+        aead_a = AESGCM(cw.key)
         aead_b = AESGCM(ep.server_keys.client_write.key)
-        nonce_a = ep.client_keys.client_write.iv
-        sealed = aead_a.encrypt(nonce_a, frame, aad)
+        sealed = aead_a.encrypt(cw.iv, frame, aad)
         if aead_b.decrypt(ep.server_keys.client_write.iv, sealed, aad) != frame:
             raise RuntimeError("ramka ML-KEM")
 
-    rows_ns.append(("Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)",
-                    measure_ns(kem_frame, cfg.n_frames_pqc, cfg.warmup,
-                               ensure_eqrng(eq, EQRNG_EPOCH_B, "benchmark M4 ML-KEM-768 na ramke")),
-                    0, EQRNG_EPOCH_B, wire))
+    ns_v4 = measure_ns(kem_frame, cfg.n_frames_pqc, cfg.warmup,
+                       ensure_eqrng(eq, EQRNG_EPOCH_B, "benchmark M4 ML-KEM-768 na ramke"))
+    if kem_used_keys is not None and audit is not None:
+        for tk in kem_used_keys:
+            audit.observe(tk.key, tk.iv)
+    rows_ns.append(("Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)", ns_v4, 0, EQRNG_EPOCH_B, wire))
+
+    chain_v5 = hkdf_expand_label(hs.chain_secret, b"smartgrid-v5-r0", b"", len(hs.chain_secret), alg)
+    hyb_epoch = 1
+    hyb_used_keys: list[TrafficKeys] | None = [] if audit is not None else None
 
     def hyb_frame() -> None:
-        ep = rekey_hybrid_qkd_pqc(link, kem, chain, b"H2-m4", 1, alg)
-        aead_a = AESGCM(ep.client_keys.client_write.key)
+        nonlocal hyb_epoch
+        ep = rekey_hybrid_qkd_pqc(link, kem, chain_v5, b"H2-m4-v5", hyb_epoch, alg)
+        hyb_epoch += 1
+        cw = ep.client_keys.client_write
+        if hyb_used_keys is not None:
+            hyb_used_keys.append(cw)
+        aead_a = AESGCM(cw.key)
         aead_b = AESGCM(ep.server_keys.client_write.key)
-        sealed = aead_a.encrypt(ep.client_keys.client_write.iv, frame, aad)
+        sealed = aead_a.encrypt(cw.iv, frame, aad)
         if aead_b.decrypt(ep.server_keys.client_write.iv, sealed, aad) != frame:
             raise RuntimeError("ramka hybrydowa")
 
@@ -534,9 +603,12 @@ def bench_smart_grid(link: QKDLink, qkd_pool: QKDBytePool, eq: EQRNGPool, cfg: B
         ensure_keys(link, 1, "benchmark M4 QKD+ML-KEM na ramke")()
         ensure_eqrng(eq, EQRNG_EPOCH_B, "benchmark M4 QKD+ML-KEM na ramke")()
 
+    ns_v5 = measure_ns(hyb_frame, cfg.n_frames_pqc, cfg.warmup, ready_hyb)
+    if hyb_used_keys is not None and audit is not None:
+        for tk in hyb_used_keys:
+            audit.observe(tk.key, tk.iv)
     rows_ns.append(("Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG)",
-                    measure_ns(hyb_frame, cfg.n_frames_pqc, cfg.warmup, ready_hyb),
-                    KEY_SIZE_B, EQRNG_EPOCH_B, wire))
+                    ns_v5, KEY_SIZE_B, EQRNG_EPOCH_B, wire))
 
     otp = OTPCipher(qkd_pool)
 
@@ -557,23 +629,29 @@ def bench_smart_grid(link: QKDLink, qkd_pool: QKDBytePool, eq: EQRNGPool, cfg: B
         log.info("  %-68s mediana %8.2f us  p99 %8.2f  max %8.2f  limit p99 %s  max %s",
                  name, row["median_us"], row["p99_us"], row["max_us"],
                  "TAK" if row["meets_limit_p99"] else "NIE", "TAK" if row["meets_limit_max"] else "NIE")
+    log.info("  M4 odtworzenia pul: KMS %d, EQRNG %d, OTP QKD %d",
+             link.reset_count - kms0, eq.reset_count - eq0, qkd_pool.reset_count - otp0)
     return out
 
 
 def run_all(link: QKDLink, qkd_pool: QKDBytePool, eq_pool: EQRNGPool, cfg: BenchConfig,
-            skr_device_bps: float) -> dict:
+            skr_device_bps: float, audit: NonceAuditLog | None = None) -> dict:
     log.info("Okna pomiarowe M1-M4: plik run.log na WARNING tylko w czasie stopera. "
              "Resety buforow przed stoperem zostaja na DEBUG.")
     log.info("--- M1: handshake i rotacja (N=%d, warmup=%d, hash=%s) ---", cfg.n, cfg.warmup, cfg.hash_alg)
     session, elementary, handshakes, samples, chain_verify, chain_verify_us = bench_session(link, eq_pool, cfg)
     log.info("--- M2: warstwa danych (%d MiB, rekordy 16 KiB, reps=%d, kem=%s) ---",
              cfg.dataplane_bytes // MB, cfg.dataplane_reps, ",".join(cfg.kems))
-    dp = bench_dataplane(link, eq_pool, cfg)
+    r0 = audit.records if audit is not None else 0
+    dp = bench_dataplane(link, eq_pool, cfg, audit=audit)
+    m2_pairs = (audit.records - r0) if audit is not None else 0
     log.info("--- M3: OTP vs AES na buforach %d B i %d B ---", qkd_pool.size, eq_pool.size)
     otp = bench_otp(qkd_pool, eq_pool, cfg)
     log.info("--- M4: Smart Grid (ramka 160 B, limit 3 ms, %d ramek/s) ---", SMART_GRID_RATE_HZ)
-    sg = bench_smart_grid(link, qkd_pool, eq_pool, cfg, skr_device_bps)
-    return {
+    r1 = audit.records if audit is not None else 0
+    sg = bench_smart_grid(link, qkd_pool, eq_pool, cfg, skr_device_bps, audit=audit)
+    m4_pairs = (audit.records - r1) if audit is not None else 0
+    out = {
         "config": {k: (list(v) if isinstance(v, tuple) else v) for k, v in cfg.__dict__.items()},
         "session": session,
         "handshakes": handshakes,
@@ -590,3 +668,6 @@ def run_all(link: QKDLink, qkd_pool: QKDBytePool, eq_pool: EQRNGPool, cfg: Bench
         "python": sys.version.split()[0],
         "zrodlo": "zmierzone",
     }
+    if audit is not None:
+        out["nonce_audit"] = {**audit.summary(), "scope": ["M2", "M4"], "m2_pairs": m2_pairs, "m4_pairs": m4_pairs}
+    return out

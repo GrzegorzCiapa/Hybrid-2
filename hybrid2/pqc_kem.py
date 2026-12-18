@@ -184,8 +184,8 @@ class EQRNGPool:
         self._reset_reasons[reason] = self._reset_reasons.get(reason, 0) + 1
         log.log(
             logging.WARNING if first else logging.DEBUG,
-            "[EQRNG:%s] RESET offsetu %d -> %d (powod: %s, #%d). Bajty puli beda POWTORNIE uzyte.",
-            self.name, self._offset, offset, reason, self._reset_reasons[reason],
+            "[EQRNG:%s] RESET offsetu %d -> %d (odtworzenie #%d, powod: %s, #%d). Bajty puli odtwarzane w benchmarku.",
+            self.name, self._offset, offset, self.reset_count, reason, self._reset_reasons[reason],
         )
         self._offset = offset
 

@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 hybrid2_results_quick/
+hybrid2_results_przed_18-12/
 Claude outputs/
 *.zip
 *.sha256
