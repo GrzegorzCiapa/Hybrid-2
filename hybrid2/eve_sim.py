@@ -250,7 +250,7 @@ def run_eve(stats: dict, seed: int, mc_pulses: int, quick: bool) -> dict:
              th_unw["delta"], 100 * th_unw["Q_kal"], th_unw["f_kal"], 100 * th_unw["Q_alarm"],
              100 * th_unw["Q_alarm_sigma_cykl_only"], th_unw["f_alarm"])
     log.info("  (d) sigma_tot = %.4f p.p., Q_alarm = %.3f%% (alt. max cykli %.3f%%), f_alarm = %.4f (alt. %.4f), "
-             "P(falszywy alarm) = %.2e, opoznienie wykrycia <= %.1f min", 100 * sigma_tot, 100 * q_alarm,
+             "P(falszywy alarm) = %.2e, sredni odstep cykli = %.1f min", 100 * sigma_tot, 100 * q_alarm,
              100 * q_alarm_alt, f_alarm, f_alarm_alt, summary["P_false_alarm"], summary["detection_delay_max_min"])
     return {"zrodlo": "model + symulacja", "seed": seed, "mc_pulses": mc_pulses, "f_grid": list(grid),
             "params": p, "assumptions": EVE_ASSUMPTIONS, "summary": summary, "variant_unweighted": variant,

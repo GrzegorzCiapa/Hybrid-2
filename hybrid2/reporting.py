@@ -586,7 +586,7 @@ def write_latex(res: dict, path: Path) -> None:
         ["$Q(f=1)$ [\\%]", _pct(e["Q_f1"]), "model"],
         ["SKR skalibrowany przy $f = 0$ / $f_{alarm}$ [bit/s]",
          f"{fmt_pl(e['SKR0_kal_bps'], 1)} / {fmt_pl(e['SKR_kal_at_f_alarm_bps'], 1)}", "model"],
-        ["Maks. opóźnienie wykrycia (odstęp cykli)", _dur_tex(e["detection_delay_max_s"]), "zmierzone"],
+        ["Średni odstęp cykli (maks. czas wykrycia nieustalony)", _dur_tex(e["detection_delay_max_s"]), "zmierzone"],
         ["Bity tajne odrzucane przy wykryciu (śr. cykl)", fmt_pl(e["discarded_key_bits_per_detection"], 0),
          "zmierzone"],
     ]
@@ -1226,8 +1226,8 @@ def build_headline(res: dict) -> dict:
     put("Q_kal_pct", 100 * e["Q_kal"], "%", "model", "QBER, przy ktorym skalibrowany SKR = 0")
     put("f_kal", e["f_kal"], "-", "model", "ulamek podsluchu, przy ktorym skalibrowany SKR = 0")
     put("f_SP", e["f_SP"], "-", "model", "ulamek podsluchu, przy ktorym SKR Shor-Preskill = 0")
-    put("opoznienie_wykrycia_max_min", e["detection_delay_max_s"] / 60, "min", "zmierzone",
-        "maks. opoznienie wykrycia = sredni odstep cykli")
+    put("sredni_odstep_cykli_min", e["detection_delay_max_s"] / 60, "min", "zmierzone",
+        "sredni odstep miedzy cyklami; maksymalnego czasu wykrycia nie ustalono")
     for name, nm in (("1 Gb/s, 1 GiB", "1Gbps_1GiB"), ("10 Gb/s, 1 GiB", "10Gbps_1GiB"),
                      ("1 Gb/s, 64 MiB", "1Gbps_64MiB"), ("10 Gb/s, 64 MiB", "10Gbps_64MiB")):
         sc = _scen(res, name)

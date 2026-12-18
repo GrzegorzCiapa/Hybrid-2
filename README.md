@@ -12,7 +12,7 @@ Symulacja i pomiary hybrydowej architektury zabezpieczeń łączności krytyczne
 
 Pytanie pracy: dla jakich rozmiarów transferu i parametrów łącza decyduje koszt uzgadniania klucza i sieci, a dla jakich dostępność materiału kluczowego i odstępy między dostawami Clavisa.
 
-Pomiary wydajności wykonano na tym samym laptopie co Hybryda 1, z procesem przypiętym do rdzenia wydajnościowego. Liczby poniżej pochodzą z pełnego przebiegu `python run_hybrid2.py` zapisanego w `hybrid2_results/headline.json` (N = 1000, rozgrzewka 50, strumień 256 MiB, 5 powtórzeń (`--reps 5`), 4 000 000 impulsów Monte Carlo, SHA-384, oba KEM).
+Pomiary wydajności wykonano na tym samym laptopie co Hybryda 1, z procesem przypiętym do rdzenia wydajnościowego. Liczby poniżej pochodzą z pełnego przebiegu `python run_hybrid2.py` zapisanego w `hybrid2_results/headline.json` (N = 1000, rozgrzewka 50, strumień 256 MiB, 5 powtórzeń (`--reps 5`), 4 000 000 impulsów Monte Carlo, SHA-384, oba KEM). M2 i M4 zmierzono ponownie 18.12.2026 po rozdzieleniu kluczy i IV między seriami (`pomiar_m2_m4.py`, wszystkie próby w `hybrid2_results/proby_m2_m4.json`, opis w `ZMIANY_SMARTGRID.md`).
 
 ## Najważniejsze wyniki
 
@@ -22,9 +22,9 @@ Pomiary wydajności wykonano na tym samym laptopie co Hybryda 1, z procesem przy
 | Nawiązanie `H2-HYB-L3` (mediana czasu próby) | **330,25 µs** | zmierzone |
 | A2 / D1 / D2 z Hybrydy 1 wobec `H2-QKD` | **2,41× / 3,45× / 4,35×** wolniej | zmierzone (Hybryda 1) |
 | Wymiana klucza QKD z bufora KMS (obie strony) | **44,2 µs** | zmierzone |
-| AES-256-GCM bez rotacji / klucz QKD co 64 MiB | **48,75 / 46,42 Gb/s** (spadek 4,78%) | zmierzone |
-| AES-256-GCM, klucz QKD co 16 MiB / 1 MiB / 256 KiB | **47,10 / 37,78 / 23,63 Gb/s** | zmierzone |
-| AES-256-GCM, QKD + ML-KEM-768 co 64 MiB / 1 MiB | **47,35 / 21,53 Gb/s** | zmierzone |
+| AES-256-GCM bez rotacji / klucz QKD co 64 MiB | **49,57 / 48,20 Gb/s** (spadek 2,78%) | zmierzone |
+| AES-256-GCM, klucz QKD co 16 MiB / 1 MiB / 256 KiB | **47,48 / 38,26 / 23,43 Gb/s** | zmierzone |
+| AES-256-GCM, QKD + ML-KEM-768 co 64 MiB / 1 MiB | **46,86 / 20,79 Gb/s** | zmierzone |
 | AES-256-GCM bez rotacji w Hybrydzie 1 (ten sam laptop) | **49,16 Gb/s** | zmierzone (Hybryda 1) |
 | OTP na puli QKD 131 264 B | **22,98 Gb/s** | zmierzone |
 | Start sesji `H2-QKD` / `H2-HYB-L3` (scenariusz I) | **568 B / 2 840 B** | model |
@@ -160,6 +160,7 @@ python run_hybrid2.py --report-only --out hybrid2_results
 | `--eqrng-pool` | `Data/pool_5q.bin` | pula EQRNG Odry 5 (216 384 B) |
 | `--quick` | – | N = 30, 128 MiB, 1 powtórzenie, 400 000 impulsów |
 | `--no-pin` | – | bez przypinania do rdzenia P |
+| `--only` | – | tylko wybrane benchmarki, np. `m2,m4`, reszta z `results.json` |
 | `--report-only` | – | odtworzenie CSV, LaTeX i PNG z istniejącego `results.json` |
 
 Rozmiary danych są binarne (`KiB`, `MiB`, `GiB`, `TiB`). Przepływności są dziesiętne (`Mb/s`, `Gb/s`, `bit/s`).
@@ -186,15 +187,15 @@ Wykres `fig5` pokazuje wszystkie osiem wariantów zmierzonych w tym przebiegu. W
 
 | Okres | QKD | ML-KEM-768 | QKD + ML-KEM-768 |
 |---|---|---|---|
-| brak rotacji | 48,75 Gb/s | – | – |
-| co 64 MiB | 46,42 Gb/s (spadek 4,78%) | 46,93 Gb/s | 47,35 Gb/s |
-| co 16 MiB | 47,10 Gb/s | 44,74 Gb/s | 44,39 Gb/s |
-| co 1 MiB | 37,78 Gb/s (spadek 22,49%) | 22,10 Gb/s | 21,53 Gb/s |
-| co 256 KiB | 23,63 Gb/s | 8,41 Gb/s | 8,09 Gb/s |
+| brak rotacji | 49,57 Gb/s | – | – |
+| co 64 MiB | 48,20 Gb/s (spadek 2,78%) | 46,73 Gb/s | 46,86 Gb/s |
+| co 16 MiB | 47,48 Gb/s | 44,19 Gb/s | 44,16 Gb/s |
+| co 1 MiB | 38,26 Gb/s (spadek 22,83%) | 21,68 Gb/s | 20,79 Gb/s |
+| co 256 KiB | 23,43 Gb/s | 8,17 Gb/s | 7,87 Gb/s |
 
 AES bez rotacji w Hybrydzie 1 na tym laptopie: 49,16 Gb/s. OTP na puli QKD: 22,98 Gb/s. Pojedyncza wymiana z KMS: 44,2 µs.
 
-W ochronie ramki Smart Grid 160 B (IEC 61850, limit 3 ms) szyfrowanie kluczem sesji `H2-HYB` mieści się w limicie nawet w maksimum (`65,0 µs` tx, `2 178,2 µs` tx+rx), natomiast generowanie nowego klucza PQC na każdą ramkę przekracza 3 ms w maksimum (`max = 5 991,8 µs` dla `ML-KEM-768` i `20 028,3 µs` dla `QKD + ML-KEM-768`, przy czasie życia puli EQRNG `2,25 s`).
+W ochronie ramki Smart Grid 160 B (IEC 61850, limit 3 ms) szyfrowanie kluczem sesji `H2-HYB` mieści się w limicie nawet w maksimum (`36,1 µs` tx, `69,9 µs` tx+rx). Nowy klucz PQC na każdą ramkę w tym przebiegu też mieści się w 3 ms (`max = 829,8 µs` dla `ML-KEM-768` i `1 572,9 µs` dla `QKD + ML-KEM-768`), ale maksimum zależy od obciążenia systemu: we wcześniejszym przebiegu wyniosło `5 991,8 µs` i `20 028,3 µs`. Ciągłą pracę wyklucza czas życia puli EQRNG `2,25 s`.
 
 ![Warstwa danych i Smart Grid](hybrid2_results/fig1_h2_dataplane_smartgrid.png)
 
@@ -220,7 +221,7 @@ Dla 10 Gb/s i 1 GiB zapas początkowy QKD (bez przenoszenia braku między dostaw
 | Q0 (średnia ważona) | 1,5155% |
 | Próg `Q0 + 3σ` | 1,739% |
 | `f` wykrywane w jednym cyklu z P = 0,99 | 0,0164 |
-| Maksymalne opóźnienie wykrycia | 11,1 min |
+| Średni odstęp między cyklami (maks. czasu wykrycia nie ustalono) | 11,1 min |
 | Koniec skalibrowanego SKR | QBER 4,931% (f = 0,141) |
 | Koniec SKR Shora–Preskilla | f = 0,391 |
 
@@ -294,7 +295,7 @@ Simulation and measurements of a hybrid security architecture for critical commu
 
 The thesis question is for which transfer sizes and link parameters the handshake and network cost dominate, and for which key-material availability and the gaps between Clavis deliveries dominate.
 
-Performance was measured on the same laptop as Hybrid 1, with the process pinned to a performance core. The figures below are the full `python run_hybrid2.py` run recorded in `hybrid2_results/headline.json` (N = 1000, warm-up 50, 256 MiB stream, 5 repetitions (`--reps 5`), 4,000,000 Monte Carlo pulses, SHA-384, both KEMs).
+Performance was measured on the same laptop as Hybrid 1, with the process pinned to a performance core. The figures below are the full `python run_hybrid2.py` run recorded in `hybrid2_results/headline.json` (N = 1000, warm-up 50, 256 MiB stream, 5 repetitions (`--reps 5`), 4,000,000 Monte Carlo pulses, SHA-384, both KEMs). M2 and M4 were re-measured on 18 December 2026 after separating keys and IVs between series (`pomiar_m2_m4.py`, all attempts in `hybrid2_results/proby_m2_m4.json`, details in `ZMIANY_SMARTGRID.md`).
 
 ## Key results
 
@@ -304,9 +305,9 @@ Performance was measured on the same laptop as Hybrid 1, with the process pinned
 | `H2-HYB-L3` setup (median trial time) | **330.25 µs** | measured |
 | Hybrid 1 A2 / D1 / D2 versus `H2-QKD` | **2.41× / 3.45× / 4.35×** slower | measured (Hybrid 1) |
 | QKD rekey from the KMS buffer (both sides) | **44.2 µs** | measured |
-| AES-256-GCM, no rotation / QKD key every 64 MiB | **48.75 / 46.42 Gb/s** (4.78% drop) | measured |
-| AES-256-GCM, QKD key every 16 MiB / 1 MiB / 256 KiB | **47.10 / 37.78 / 23.63 Gb/s** | measured |
-| AES-256-GCM, QKD + ML-KEM-768 every 64 MiB / 1 MiB | **47.35 / 21.53 Gb/s** | measured |
+| AES-256-GCM, no rotation / QKD key every 64 MiB | **49.57 / 48.20 Gb/s** (2.78% drop) | measured |
+| AES-256-GCM, QKD key every 16 MiB / 1 MiB / 256 KiB | **47.48 / 38.26 / 23.43 Gb/s** | measured |
+| AES-256-GCM, QKD + ML-KEM-768 every 64 MiB / 1 MiB | **46.86 / 20.79 Gb/s** | measured |
 | AES-256-GCM without rotation in Hybrid 1 (same laptop) | **49.16 Gb/s** | measured (Hybrid 1) |
 | OTP on the 131,264 B QKD pool | **22.98 Gb/s** | measured |
 | Session start `H2-QKD` / `H2-HYB-L3` (scenario I) | **568 B / 2,840 B** | model |
@@ -442,6 +443,7 @@ python run_hybrid2.py --report-only --out hybrid2_results
 | `--eqrng-pool` | `Data/pool_5q.bin` | Odra 5 EQRNG pool (216,384 B) |
 | `--quick` | – | N = 30, 128 MiB, 1 repetition, 400,000 pulses |
 | `--no-pin` | – | do not pin the process to a P-core |
+| `--only` | – | selected benchmarks only, e.g. `m2,m4`; the rest is read from `results.json` |
 | `--report-only` | – | rebuild CSV, LaTeX and PNG from an existing `results.json` |
 
 Data sizes are binary (`KiB`, `MiB`, `GiB`, `TiB`). Rates are decimal (`Mb/s`, `Gb/s`, `bit/s`).
@@ -468,15 +470,15 @@ Data sizes are binary (`KiB`, `MiB`, `GiB`, `TiB`). Rates are decimal (`Mb/s`, `
 
 | Period | QKD | ML-KEM-768 | QKD + ML-KEM-768 |
 |---|---|---|---|
-| no rotation | 48.75 Gb/s | – | – |
-| every 64 MiB | 46.42 Gb/s (4.78% drop) | 46.93 Gb/s | 47.35 Gb/s |
-| every 16 MiB | 47.10 Gb/s | 44.74 Gb/s | 44.39 Gb/s |
-| every 1 MiB | 37.78 Gb/s (22.49% drop) | 22.10 Gb/s | 21.53 Gb/s |
-| every 256 KiB | 23.63 Gb/s | 8.41 Gb/s | 8.09 Gb/s |
+| no rotation | 49.57 Gb/s | – | – |
+| every 64 MiB | 48.20 Gb/s (2.78% drop) | 46.73 Gb/s | 46.86 Gb/s |
+| every 16 MiB | 47.48 Gb/s | 44.19 Gb/s | 44.16 Gb/s |
+| every 1 MiB | 38.26 Gb/s (22.83% drop) | 21.68 Gb/s | 20.79 Gb/s |
+| every 256 KiB | 23.43 Gb/s | 8.17 Gb/s | 7.87 Gb/s |
 
 AES without rotation in Hybrid 1 on this laptop: 49.16 Gb/s. OTP on the QKD pool: 22.98 Gb/s. A single KMS rekey: 44.2 µs.
 
-For 160 B Smart Grid frame protection (IEC 61850, 3 ms limit), encryption with the `H2-HYB` session key stays within the limit even at the maximum (`65.0 µs` tx, `2,178.2 µs` tx+rx), whereas generating a fresh PQC key per frame exceeds 3 ms in the worst case (`max = 5,991.8 µs` for `ML-KEM-768` and `20,028.3 µs` for `QKD + ML-KEM-768`, with an EQRNG pool lifetime of `2.25 s`).
+For 160 B Smart Grid frame protection (IEC 61850, 3 ms limit), encryption with the `H2-HYB` session key stays within the limit even at the maximum (`36.1 µs` tx, `69.9 µs` tx+rx). A fresh PQC key per frame also stays below 3 ms in this run (`max = 829.8 µs` for `ML-KEM-768` and `1,572.9 µs` for `QKD + ML-KEM-768`), but the maximum depends on system load: an earlier run reached `5,991.8 µs` and `20,028.3 µs`. Continuous operation is ruled out by the EQRNG pool lifetime of `2.25 s`.
 
 ![Data plane and Smart Grid](hybrid2_results/fig1_h2_dataplane_smartgrid.png)
 
@@ -502,7 +504,7 @@ At 10 Gb/s and 1 GiB the initial QKD stock (bit remainders carried between cycle
 | Q0 (weighted mean) | 1.5155% |
 | Threshold `Q0 + 3σ` | 1.739% |
 | `f` detected in one cycle with P = 0.99 | 0.0164 |
-| Maximum detection delay | 11.1 min |
+| Mean interval between cycles (maximum detection time not determined) | 11.1 min |
 | Calibrated SKR reaches zero | QBER 4.931% (f = 0.141) |
 | Shor–Preskill SKR reaches zero | f = 0.391 |
 

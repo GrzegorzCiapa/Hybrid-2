@@ -1,54 +1,54 @@
 {
   "aes_bez_rotacji_Gbps": {
-    "wartosc": 49.00402185173859,
+    "wartosc": 49.574055731127665,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM bez rotacji"
   },
   "aes_co_64MiB_Gbps": {
-    "wartosc": 48.21807642651375,
+    "wartosc": 48.19816380991712,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 64 MiB"
   },
   "spadek_co_64MiB_pct": {
-    "wartosc": 1.6038386147217087,
+    "wartosc": 2.7754273902318993,
     "jednostka": "%",
     "zrodlo": "zmierzone",
     "opis": "spadek przepustowosci przy wymianie co 64 MiB wzgledem braku rotacji"
   },
   "aes_hyb768_co_64MiB_Gbps": {
-    "wartosc": 46.824595539255554,
+    "wartosc": 46.86373184357543,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, QKD + ML-KEM-768 co 64 MiB"
   },
   "aes_co_16MiB_Gbps": {
-    "wartosc": 47.28775723304509,
+    "wartosc": 47.48370170058175,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 16 MiB"
   },
   "aes_co_1MiB_Gbps": {
-    "wartosc": 37.19088721939933,
+    "wartosc": 38.25835673984653,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 1 MiB"
   },
   "spadek_co_1MiB_pct": {
-    "wartosc": 24.10645940057704,
+    "wartosc": 22.825848771892954,
     "jednostka": "%",
     "zrodlo": "zmierzone",
     "opis": "spadek przepustowosci przy wymianie co 1 MiB wzgledem braku rotacji"
   },
   "aes_hyb768_co_1MiB_Gbps": {
-    "wartosc": 19.271592406530942,
+    "wartosc": 20.78872538731699,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, QKD + ML-KEM-768 co 1 MiB"
   },
   "aes_co_256KiB_Gbps": {
-    "wartosc": 22.63916893850744,
+    "wartosc": 23.42511811367186,
     "jednostka": "Gb/s",
     "zrodlo": "zmierzone",
     "opis": "AES-256-GCM, klucz QKD co 256 KiB"
@@ -245,11 +245,11 @@
     "zrodlo": "model",
     "opis": "ulamek podsluchu, przy ktorym SKR Shor-Preskill = 0"
   },
-  "opoznienie_wykrycia_max_min": {
+  "sredni_odstep_cykli_min": {
     "wartosc": 11.147619047619049,
     "jednostka": "min",
     "zrodlo": "zmierzone",
-    "opis": "maks. opoznienie wykrycia = sredni odstep cykli"
+    "opis": "sredni odstep miedzy cyklami; maksymalnego czasu wykrycia nie ustalono"
   },
   "T_wyczerp_1Gbps_1GiB_od_startu_h": {
     "wartosc": null,

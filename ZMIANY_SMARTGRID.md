@@ -1,7 +1,7 @@
 # Poprawka unikalności par (klucz, nonce) AES-256-GCM w M2 i M4 oraz ponowny pomiar
 
 - **Commit przed poprawką (punkt odniesienia):** `acc0ce6` (drzewo z `6b8a2d3`, kopia wyników w `hybrid2_results_przed_18-12/`)
-- **Commit po poprawce (kod + testy + wyniki M2, M4):** `f7071b0` (`f7071b03786a67d110601d553603835d9a53161e`)
+- **Commit po poprawce (kod + testy):** `f7071b0` (`f7071b03786a67d110601d553603835d9a53161e`); wyniki M2 i M4 z tego commita zastąpiono przebiegiem z 18.12.2026 02:47 (punkt 4.1)
 - **Zakres ponownego pomiaru:** wyłącznie **M2** (`bench_dataplane`) i **M4** (`bench_smart_grid`), bez modyfikacji `Data/` oraz wyników M1, M3, modelu sieci, budżetu klucza, symulacji Ewy i dynamiki KMS.
 
 ---
@@ -33,7 +33,7 @@ Dotychczasowy test kontrolny nr 24 w `hybrid2/verification.py` (`0/4010` powtór
 
 ## 2. Opis wprowadzonej poprawki
 
-Wybrano najczystsze rozwiązanie bez narzutu w mierzonych oknach `perf_counter_ns` i bez żadnej zmiany parametrów eksperymentu (rozmiarów rekordów/ramek, liczby ramek `10 000` / `3 000`, `warmup = 50`, liczby powtórzeń `1 + 5`, okresów rotacji ani zestawu wariantów):
+Wybrano rozwiązanie o pomijalnym narzucie w mierzonych oknach `perf_counter_ns` (w oknie audyt dopisuje tylko odwołanie do klucza; porównanie starego i nowego kodu na osobnej maszynie dało różnice ok. 1% dla wymiany klucza i poniżej 0,5% dla M2), bez żadnej zmiany parametrów eksperymentu (rozmiarów rekordów/ramek, liczby ramek `10 000` / `3 000`, `warmup = 50`, liczby powtórzeń `1 + 5`, okresów rotacji ani zestawu wariantów):
 
 1. **Separacja kluczy i IV na każdą serię, wariant i powtórzenie (poza oknem pomiaru czasu):**
    - **M4 (`bench_smart_grid`):** z sekretu sesji H2-HYB wyprowadzane są przez HKDF (`tls13_traffic_keys`) niezależne pary `(klucz, IV)` z etykietami `b"smartgrid-v0-r0"` (ramka kontrolna `wire`), `b"smartgrid-v1-r0"` (wariant `tx`) oraz `b"smartgrid-v2-r0"` (wariant `tx + rx`). Warianty z rotacją na ramkę otrzymują odrębne etykiety `b"smartgrid-v3-r0"` (`qkd_frame`), `b"smartgrid-v4-r0"` (`kem_frame`) i `b"smartgrid-v5-r0"` (`hyb_frame`) oraz monotonicznie rosnący licznik epoki `epoch = 1, 2, ...` dla każdej ramki.
@@ -66,57 +66,56 @@ Rozbicie powtórzeń przed poprawką:
 
 ---
 
-## 4. Tabela porównawcza wyników: stare → nowe (rozdz. 7.4.1, tab. A.5, rys. 7.10b, 8.1)
+## 4. Wyniki: stare → nowe
 
-### 4.1. Liczby cytowane bezpośrednio w tekście pracy
+### 4.1. Przebiegi po poprawce
 
-| Sekcja | Wielkość | Stare | Nowe | Różnica [%] | Uwagi |
-|---|---|---:|---:|---:|---|
-| M2 | AES-256-GCM bez rotacji [Gb/s] | 48,75 | **49,00** | +0,51% | `tab:h2_dataplane`, `rys. 7.10a/8.1` |
-| M1 (odniesienie) | Jedna wymiana: QKD (`rekey_from_qkd`) [µs] | 44,2 | **44,2** | 0,00% | wynik M1 zachowany bez zmian |
-| M1 (odniesienie) | Jedna wymiana: ML-KEM-768 [µs] | 190,1 | **190,1** | 0,00% | wynik M1 zachowany bez zmian |
-| M1 (odniesienie) | Jedna wymiana: QKD + ML-KEM-768 [µs] | 198,1 | **198,1** | 0,00% | wynik M1 zachowany bez zmian |
-| M1 (odniesienie) | Jedna wymiana: QKD + ML-KEM-1024 [µs] | 238,2 | **238,2** | 0,00% | wynik M1 zachowany bez zmian (`238,25 µs`) |
-| M2 | Rotacja co 64 MiB – QKD [Gb/s] | 46,42 | **48,22** | +3,88% | spadek wzgl. braku rotacji: 1,60% (było 4,78%) |
-| M2 | Rotacja co 64 MiB – ML-KEM-768 [Gb/s] | 46,93 | **47,46** | +1,13% | `tab:h2_dataplane` |
-| M2 | Rotacja co 64 MiB – QKD + ML-KEM-768 [Gb/s] | 47,35 | **46,82** | −1,12% | `tab:h2_dataplane`, `headline.json` |
-| M2 | Rotacja co 64 MiB – QKD + ML-KEM-1024 [Gb/s] | 47,16 | **42,80** | −9,25% | `tab:h2_dataplane` |
-| M2 | Rotacja co 16 MiB – QKD [Gb/s] | 47,10 | **47,29** | +0,40% | wiersz pośredni `tab:h2_dataplane` |
-| M2 | Rotacja co 16 MiB – ML-KEM-768 [Gb/s] | 44,74 | **44,47** | −0,60% | wiersz pośredni `tab:h2_dataplane` |
-| M2 | Rotacja co 16 MiB – QKD + ML-KEM-768 [Gb/s] | 44,39 | **44,51** | +0,27% | wiersz pośredni `tab:h2_dataplane` |
-| M2 | Rotacja co 16 MiB – QKD + ML-KEM-1024 [Gb/s] | 43,77 | **40,94** | −6,47% | wiersz pośredni `tab:h2_dataplane` |
-| M2 | Rotacja co 1 MiB – QKD [Gb/s] | 37,78 | **37,19** | −1,56% | spadek wzgl. braku rotacji: 24,11% (było 22,49%) |
-| M2 | Rotacja co 1 MiB – ML-KEM-768 [Gb/s] | 22,10 | **21,24** | −3,89% | `tab:h2_dataplane` |
-| M2 | Rotacja co 1 MiB – QKD + ML-KEM-768 [Gb/s] | 21,53 | **19,27** | −10,50% | `tab:h2_dataplane`, `headline.json` |
-| M2 | Rotacja co 1 MiB – QKD + ML-KEM-1024 [Gb/s] | 19,51 | **18,44** | −5,48% | `tab:h2_dataplane` |
-| M2 | Rotacja co 256 KiB – QKD [Gb/s] | 23,63 | **22,64** | −4,19% | `tab:h2_dataplane` |
-| M2 | Rotacja co 256 KiB – ML-KEM-768 [Gb/s] | 8,41 | **8,00** | −4,88% | wiersz `tab:h2_dataplane` |
-| M2 | Rotacja co 256 KiB – QKD + ML-KEM-768 [Gb/s] | 8,09 | **7,60** | −6,06% | `tab:h2_dataplane` |
-| M2 | Rotacja co 256 KiB – QKD + ML-KEM-1024 [Gb/s] | 6,92 | **6,63** | −4,19% | `tab:h2_dataplane` |
-| M3 (odniesienie) | OTP Clavis II (131 264 B) [Gb/s] | 22,98 | **22,98** | 0,00% | wynik M3 zachowany bez zmian |
-| M3 (odniesienie) | OTP Odra 5 `B_5q` (216 384 B) [Gb/s] | 23,33 | **23,33** | 0,00% | wynik M3 zachowany bez zmian |
-| M3 (odniesienie) | AES-256-GCM (131 264 B, ciągły `seq`) [Gb/s] | 43,04 | **43,04** | 0,00% | wynik M3 zachowany bez zmian |
-| M3 (odniesienie) | AES-256-GCM (216 384 B, ciągły `seq`) [Gb/s] | 45,43 | **45,43** | 0,00% | wynik M3 zachowany bez zmian |
-| M4 | Klucz sesji H2-HYB, `seal` (`tx`) – mediana [µs] | 1,10 | **1,00** | −9,09% | `p99`: 1,30 → **1,10** µs (−15,38%) |
-| M4 | Klucz sesji H2-HYB, `seal` (`tx`) – max [µs] | 65,0 | **79,2** | +21,85% | `max < 3 ms`: tak |
-| M4 | Klucz sesji H2-HYB, `seal+open` (`tx + rx`) – mediana [µs] | 2,00 | **2,10** | +5,00% | `p99`: 2,50 → **2,40** µs (−4,00%) |
-| M4 | Klucz sesji H2-HYB, `seal+open` (`tx + rx`) – max [µs] | 2 178,2 | **299,9** | −86,23% | `max < 3 ms`: tak |
-| M4 | Nowy klucz QKD na ramkę – mediana / p99 [µs] | 45,50 / 67,13 | **48,40 / 61,30** | +6,37% / −8,68% | `tab:h2_smartgrid` |
-| M4 | Nowy klucz QKD na ramkę – max [µs] | 1 063,4 | **1 528,6** | +43,75% | `max < 3 ms`: tak |
-| M4 (model) | Nowy klucz QKD na ramkę – wymagany SKR [kbit/s] | 256,0 | **256,0** | 0,00% | `605 × SKR_urz` (dokł. `605,05×`, bez zmian) |
-| M4 (model) | Nowy klucz QKD na ramkę – zapas puli QKD [s] | 4,10 | **4,10** | 0,00% | dokł. `4,102 s`, bez zmian |
-| M4 | OTP na ramkę – mediana / p99 / max [µs] | 2,60 / 2,90 / 32,0 | **2,50 / 3,00 / 159,9** | −3,85% / +3,45% / +399,69% | `max < 3 ms`: tak |
-| M4 (model) | OTP na ramkę – wymagany SKR [kbit/s] | 1 280,0 | **1 280,0** | 0,00% | `3 025 × SKR_urz`, bez zmian |
-| M4 (model) | OTP na ramkę – zapas puli QKD [s] | 0,82 | **0,82** | 0,00% | dokł. `0,8204 s`, bez zmian |
-| M4 | ML-KEM-768 na ramkę – mediana [µs] | 205,50 | **213,90** | +4,09% | `tab:h2_smartgrid` |
-| M4 | ML-KEM-768 na ramkę – p99 [µs] | 274,4 | **328,8** | +19,83% | w tabeli 2 miejsca: 274,41 → **328,83** µs |
-| M4 | ML-KEM-768 na ramkę – max [µs] | 5 991,8 | **1 987,7** | −66,83% | `max < 3 ms`: zmieniło się z `nie` na **`tak`** |
-| M4 | QKD + ML-KEM-768 na ramkę – mediana [µs] | 217,50 | **222,50** | +2,30% | `tab:h2_smartgrid` |
-| M4 | QKD + ML-KEM-768 na ramkę – p99 [µs] | 308,6 | **364,1** | +17,98% | w tabeli 2 miejsca: 308,62 → **364,13** µs |
-| M4 | QKD + ML-KEM-768 na ramkę – max [µs] | 20 028,3 | **1 277,8** | −93,62% | `max < 3 ms`: zmieniło się z `nie` na **`tak`** |
-| M4 (model) | Pula EQRNG (ML-KEM-768 i QKD+ML-KEM-768 na ramkę) [s] | 2,25 | **2,25** | 0,00% | dokł. `2,254 s` (wobec `4,102 s` QKD), bez zmian |
+Regułę ustalono po pierwszym, zakłóconym przebiegu, a przed kolejnymi: przyjmowany jest pierwszy przebieg, w którym w każdej serii M2 najwolniejsza z 5 prób jest najwyżej o 10% wolniejsza od najszybszej. Decyduje rozrzut, nie wartość. Wszystkie próby są w `hybrid2_results/proby_m2_m4.json`.
 
-> **Uwaga do tekstu rozdz. 7.4 przy opisie `tab:h2_smartgrid`:** wartości modelowe (zapotrzebowanie `256` i `1280 kbit/s`, krotność `605 × SKR_urz`, czasy wyczerpania pul `4,10 s`, `2,25 s` i `0,82 s`) nie uległy żadnej zmianie (`0,00%`). W nowym pomiarze na wyciszonym rdzeniu P pojedyncze piki `max` dla wariantów `ML-KEM-768 na ramkę` (`1 987,70 µs`) oraz `QKD + ML-KEM-768 na ramkę` (`1 277,80 µs`) również zmieściły się poniżej limitu `3 000 µs` (w `tab:h2_smartgrid` kolumna `max < 3 ms` ma wartość `tak` dla wszystkich 6 wierszy).
+| Przebieg | Bez rotacji [Gb/s] | Największy rozrzut w serii M2 | Powtórzenia nonce | Decyzja |
+|---|---:|---:|---:|---|
+| 2026-12-18 01:51:20 | 49,00 | 277,0% | 0 | odrzucony (zakłócenia) |
+| 2026-12-18 02:39:23 | 46,25 | 112,0% | 0 | odrzucony (zakłócenia) |
+| 2026-12-18 02:47:44 | 49,57 | 5,4% | 0 | **przyjęty** |
+
+Pierwszy przebieg (01:51) jest zapisany w commicie `f7071b0`. Dwa pierwsze uruchomiono bez rozgrzewki procesora. Przyjęty wykonał skrypt `pomiar_m2_m4.py`, który przed M2 obciąża procesor przez 20 s (w pełnym przebiegu M2 też rusza po obciążeniu, bo poprzedza je M1). Kod pomiaru jest ten sam.
+
+### 4.2. M2, przepustowość AES-256-GCM [Gb/s]
+
+| Okres | Źródło klucza | Stare | Nowe | Różnica | Spadek wzgl. braku rotacji (nowe) |
+|---|---|---:|---:|---:|---:|
+| brak rotacji | – | 48,75 | **49,57** | +1,69% | – |
+| co 64 MiB | QKD (Clavis II) | 46,42 | **48,20** | +3,83% | 2,78% |
+| co 64 MiB | ML-KEM-768 | 46,93 | **46,73** | −0,44% | 5,74% |
+| co 64 MiB | QKD + ML-KEM-768 | 47,35 | **46,86** | −1,04% | 5,47% |
+| co 64 MiB | QKD + ML-KEM-1024 | 47,16 | **46,97** | −0,40% | 5,26% |
+| co 16 MiB | QKD (Clavis II) | 47,10 | **47,48** | +0,82% | 4,22% |
+| co 16 MiB | ML-KEM-768 | 44,74 | **44,19** | −1,23% | 10,87% |
+| co 16 MiB | QKD + ML-KEM-768 | 44,39 | **44,16** | −0,52% | 10,92% |
+| co 16 MiB | QKD + ML-KEM-1024 | 43,77 | **43,72** | −0,12% | 11,82% |
+| co 1 MiB | QKD (Clavis II) | 37,78 | **38,26** | +1,26% | 22,83% |
+| co 1 MiB | ML-KEM-768 | 22,10 | **21,68** | −1,90% | 56,28% |
+| co 1 MiB | QKD + ML-KEM-768 | 21,53 | **20,79** | −3,43% | 58,07% |
+| co 1 MiB | QKD + ML-KEM-1024 | 19,51 | **18,75** | −3,87% | 62,17% |
+| co 256 KiB | QKD (Clavis II) | 23,63 | **23,43** | −0,86% | 52,75% |
+| co 256 KiB | ML-KEM-768 | 8,41 | **8,17** | −2,84% | 83,53% |
+| co 256 KiB | QKD + ML-KEM-768 | 8,09 | **7,87** | −2,66% | 84,12% |
+| co 256 KiB | QKD + ML-KEM-1024 | 6,92 | **6,70** | −3,25% | 86,49% |
+
+### 4.3. M4, ramka 160 B [µs]
+
+| Wariant | Mediana | p99 | Maksimum | max < 3 ms |
+|---|---:|---:|---:|---|
+| AES-256-GCM (H2-HYB): szyfrowanie + tag (tx) | 1,10 → **1,00** | 1,30 → **2,20** | 65,0 → **36,1** | tak → tak |
+| AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx) | 2,00 → **1,90** | 2,50 → **3,20** | 2 178,2 → **69,9** | tak → tak |
+| Nowy klucz QKD na ramkę (32 B QKD) | 45,50 → **46,40** | 67,13 → **59,50** | 1 063,4 → **239,2** | tak → tak |
+| Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG) | 205,50 → **218,00** | 274,41 → **262,20** | 5 991,8 → **829,8** | nie → tak |
+| Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG) | 217,50 → **226,40** | 308,62 → **266,51** | 20 028,3 → **1 572,9** | nie → tak |
+| OTP na ramkę (160 B QKD) | 2,60 → **2,50** | 2,90 → **4,00** | 32,0 → **29,0** | tak → tak |
+
+Maksimum to pojedyncza próba zależna od obciążenia systemu, więc wynik `tak` dla wariantów z ML-KEM nie jest gwarancją limitu 3 ms. Ciągłą pracę tych wariantów wyklucza wyczerpanie puli EQRNG po 2,25 s.
+
+Bez zmian pozostały wielkości modelowe (256 i 1280 kbit/s, 605 × SKR, zapas 4,10 s, 2,25 s i 0,82 s) oraz M1 i M3.
 
 ---
 
@@ -125,7 +124,7 @@ Rozbicie powtórzeń przed poprawką:
 ### Komendy użyte do weryfikacji, pomiaru i odświeżenia raportów
 ```powershell
 pytest -v tests/test_nonce_uniqueness.py
-python run_hybrid2.py --only m2,m4
+python pomiar_m2_m4.py            # powtarza run_hybrid2.py --only m2,m4 wg reguły z punktu 4.1
 python run_hybrid2.py --report-only
 ```
 
@@ -138,6 +137,7 @@ python run_hybrid2.py --report-only
   - `hybrid2/verification.py`, `hybrid2/reporting.py` – uwzględnienie `verification.nonce_audit` w kontrolach i `headline.json`.
   - `run_hybrid2.py` – opcja `--only` (np. `--only m2,m4`) wczytująca pozostałe sekcje z poprzedniego `results.json` oraz zapis `results.json → verification.nonce_audit`.
 - Testy:
+  - `pomiar_m2_m4.py` – powtarzanie pomiaru M2 i M4 według reguły z punktu 4.1.
   - `tests/test_nonce_uniqueness.py` – testy `pytest` dla `rekey_from_qkd` po `reset()` oraz skróconych M2 i M4.
 - Odświeżone wyniki (wyłącznie M2, M4 i powiązane zestawienia):
   - `hybrid2_results/results.json`

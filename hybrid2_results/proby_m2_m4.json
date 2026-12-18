@@ -1,0 +1,548 @@
+[
+ {
+  "czas": "2026-12-18T01:51:20",
+  "limit_rozrzutu_pct": 10.0,
+  "przyjety": false,
+  "powtorzenia_nonce": 0,
+  "dataplane": [
+   {
+    "kem": "AES-256-GCM",
+    "rekey_label": "brak rotacji",
+    "throughput_Gbps": 49.00402185173859,
+    "median_s": 0.0438226,
+    "min_s": 0.0434861,
+    "max_s": 0.0451585
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 48.21807642651375,
+    "median_s": 0.0445369,
+    "min_s": 0.0442958,
+    "max_s": 0.047845
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 47.45757289406107,
+    "median_s": 0.0452506,
+    "min_s": 0.0449548,
+    "max_s": 0.0455427
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 46.824595539255554,
+    "median_s": 0.0458623,
+    "min_s": 0.0447674,
+    "max_s": 0.1687907
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 42.79961750104135,
+    "median_s": 0.0501753,
+    "min_s": 0.0462694,
+    "max_s": 0.0952273
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 47.28775723304509,
+    "median_s": 0.0454131,
+    "min_s": 0.0448597,
+    "max_s": 0.0458395
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 44.47231611929233,
+    "median_s": 0.0482881,
+    "min_s": 0.0478982,
+    "max_s": 0.0494166
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 44.512322555638235,
+    "median_s": 0.0482447,
+    "min_s": 0.0479288,
+    "max_s": 0.0491257
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 40.942741649809626,
+    "median_s": 0.0524509,
+    "min_s": 0.0510251,
+    "max_s": 0.0698573
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 37.19088721939933,
+    "median_s": 0.0577422,
+    "min_s": 0.0571262,
+    "max_s": 0.0579028
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 21.240343092261433,
+    "median_s": 0.101104,
+    "min_s": 0.1004567,
+    "max_s": 0.1018445
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 19.271592406530942,
+    "median_s": 0.1114326,
+    "min_s": 0.1033845,
+    "max_s": 0.1291222
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 18.44272361811635,
+    "median_s": 0.1164407,
+    "min_s": 0.114158,
+    "max_s": 0.1195735
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 22.63916893850744,
+    "median_s": 0.094857,
+    "min_s": 0.0929073,
+    "max_s": 0.09893
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 7.997436510670467,
+    "median_s": 0.2685215,
+    "min_s": 0.2663307,
+    "max_s": 0.268985
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 7.604150740024943,
+    "median_s": 0.2824094,
+    "min_s": 0.2794319,
+    "max_s": 0.3120489
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 6.632392040204184,
+    "median_s": 0.3237872,
+    "min_s": 0.3213388,
+    "max_s": 0.3279327
+   }
+  ],
+  "smart_grid": [
+   {
+    "method": "AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)",
+    "median_us": 1.0,
+    "p99_us": 1.1,
+    "max_us": 79.2
+   },
+   {
+    "method": "AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)",
+    "median_us": 2.1,
+    "p99_us": 2.4,
+    "max_us": 299.9
+   },
+   {
+    "method": "Nowy klucz QKD na ramkę (32 B QKD)",
+    "median_us": 48.4,
+    "p99_us": 61.30199999999995,
+    "max_us": 1528.6
+   },
+   {
+    "method": "Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)",
+    "median_us": 213.9,
+    "p99_us": 328.8339999999992,
+    "max_us": 1987.7
+   },
+   {
+    "method": "Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG)",
+    "median_us": 222.5,
+    "p99_us": 364.12899999999934,
+    "max_us": 1277.8
+   },
+   {
+    "method": "OTP na ramkę (160 B QKD)",
+    "median_us": 2.5,
+    "p99_us": 3.0,
+    "max_us": 159.9
+   }
+  ]
+ },
+ {
+  "czas": "2026-12-18T02:39:23",
+  "limit_rozrzutu_pct": 10.0,
+  "przyjety": false,
+  "powtorzenia_nonce": 0,
+  "dataplane": [
+   {
+    "kem": "AES-256-GCM",
+    "rekey_label": "brak rotacji",
+    "throughput_Gbps": 46.251174282643674,
+    "median_s": 0.0464309,
+    "min_s": 0.0461342,
+    "max_s": 0.0644438
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 44.2225755753612,
+    "median_s": 0.0485608,
+    "min_s": 0.0476642,
+    "max_s": 0.0577593
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 42.29236502281541,
+    "median_s": 0.0507771,
+    "min_s": 0.049658,
+    "max_s": 0.1052566
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 41.9703371137869,
+    "median_s": 0.0511667,
+    "min_s": 0.048044,
+    "max_s": 0.0818321
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 43.19006888340503,
+    "median_s": 0.0497217,
+    "min_s": 0.0485364,
+    "max_s": 0.0529143
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 44.67520820157773,
+    "median_s": 0.0480688,
+    "min_s": 0.0475181,
+    "max_s": 0.0497193
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 41.82214785385994,
+    "median_s": 0.051348,
+    "min_s": 0.0506994,
+    "max_s": 0.0518056
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 38.96757633438881,
+    "median_s": 0.0551095,
+    "min_s": 0.0520492,
+    "max_s": 0.0704433
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 41.01225407738436,
+    "median_s": 0.052362,
+    "min_s": 0.0521284,
+    "max_s": 0.0536242
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 36.55490423308163,
+    "median_s": 0.0587468,
+    "min_s": 0.0583976,
+    "max_s": 0.05997
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 20.790496497295038,
+    "median_s": 0.1032916,
+    "min_s": 0.10205,
+    "max_s": 0.1051262
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 20.520529266463136,
+    "median_s": 0.1046505,
+    "min_s": 0.1041444,
+    "max_s": 0.1071039
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 18.48324873865391,
+    "median_s": 0.1161854,
+    "min_s": 0.1149472,
+    "max_s": 0.1182709
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 22.991591790413587,
+    "median_s": 0.093403,
+    "min_s": 0.0929488,
+    "max_s": 0.0938013
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 7.799768158979191,
+    "median_s": 0.2753266,
+    "min_s": 0.268993,
+    "max_s": 0.2772727
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 7.791024265370657,
+    "median_s": 0.2756356,
+    "min_s": 0.2748017,
+    "max_s": 0.2805797
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 6.712959026099308,
+    "median_s": 0.3199012,
+    "min_s": 0.3185558,
+    "max_s": 0.3271946
+   }
+  ],
+  "smart_grid": [
+   {
+    "method": "AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)",
+    "median_us": 1.3,
+    "p99_us": 1.5,
+    "max_us": 40.9
+   },
+   {
+    "method": "AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)",
+    "median_us": 2.6,
+    "p99_us": 3.0,
+    "max_us": 109.0
+   },
+   {
+    "method": "Nowy klucz QKD na ramkę (32 B QKD)",
+    "median_us": 46.3,
+    "p99_us": 62.511999999999716,
+    "max_us": 183.5
+   },
+   {
+    "method": "Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)",
+    "median_us": 210.8,
+    "p99_us": 275.70599999999985,
+    "max_us": 2595.3
+   },
+   {
+    "method": "Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG)",
+    "median_us": 219.0,
+    "p99_us": 304.8519999999988,
+    "max_us": 682.8
+   },
+   {
+    "method": "OTP na ramkę (160 B QKD)",
+    "median_us": 2.6,
+    "p99_us": 3.1,
+    "max_us": 68.1
+   }
+  ]
+ },
+ {
+  "czas": "2026-12-18T02:47:44",
+  "limit_rozrzutu_pct": 10.0,
+  "przyjety": true,
+  "powtorzenia_nonce": 0,
+  "dataplane": [
+   {
+    "kem": "AES-256-GCM",
+    "rekey_label": "brak rotacji",
+    "throughput_Gbps": 49.574055731127665,
+    "median_s": 0.0433187,
+    "min_s": 0.04328,
+    "max_s": 0.0440232
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 48.19816380991712,
+    "median_s": 0.0445553,
+    "min_s": 0.0443153,
+    "max_s": 0.0448529
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 46.72749769352621,
+    "median_s": 0.0459576,
+    "min_s": 0.0458213,
+    "max_s": 0.0470087
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 46.86373184357543,
+    "median_s": 0.045824,
+    "min_s": 0.0457195,
+    "max_s": 0.0463918
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 64 MiB",
+    "throughput_Gbps": 46.968073452283576,
+    "median_s": 0.0457222,
+    "min_s": 0.0455733,
+    "max_s": 0.0458107
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 47.48370170058175,
+    "median_s": 0.0452257,
+    "min_s": 0.0450651,
+    "max_s": 0.0458782
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 44.18526984597278,
+    "median_s": 0.0486018,
+    "min_s": 0.0480355,
+    "max_s": 0.0489327
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 44.16173596530373,
+    "median_s": 0.0486277,
+    "min_s": 0.0480395,
+    "max_s": 0.0488039
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 16 MiB",
+    "throughput_Gbps": 43.715213783781586,
+    "median_s": 0.0491244,
+    "min_s": 0.0488328,
+    "max_s": 0.0504944
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 38.25835673984653,
+    "median_s": 0.0561311,
+    "min_s": 0.0556126,
+    "max_s": 0.0571767
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 21.675355190870746,
+    "median_s": 0.0990749,
+    "min_s": 0.0989052,
+    "max_s": 0.1042115
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 20.78872538731699,
+    "median_s": 0.1033004,
+    "min_s": 0.101383,
+    "max_s": 0.1051977
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 1 MiB",
+    "throughput_Gbps": 18.75258061051358,
+    "median_s": 0.1145167,
+    "min_s": 0.1122203,
+    "max_s": 0.1164
+   },
+   {
+    "kem": "QKD (Clavis II)",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 23.42511811367186,
+    "median_s": 0.0916744,
+    "min_s": 0.0910365,
+    "max_s": 0.0918227
+   },
+   {
+    "kem": "ML-KEM-768",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 8.167184773741587,
+    "median_s": 0.2629405,
+    "min_s": 0.2590768,
+    "max_s": 0.2661334
+   },
+   {
+    "kem": "QKD + ML-KEM-768",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 7.871089982912549,
+    "median_s": 0.2728318,
+    "min_s": 0.2716477,
+    "max_s": 0.2767296
+   },
+   {
+    "kem": "QKD + ML-KEM-1024",
+    "rekey_label": "co 256 KiB",
+    "throughput_Gbps": 6.699879753791973,
+    "median_s": 0.3205257,
+    "min_s": 0.3199852,
+    "max_s": 0.3224382
+   }
+  ],
+  "smart_grid": [
+   {
+    "method": "AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)",
+    "median_us": 1.0,
+    "p99_us": 2.201000000000022,
+    "max_us": 36.1
+   },
+   {
+    "method": "AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)",
+    "median_us": 1.9,
+    "p99_us": 3.2,
+    "max_us": 69.9
+   },
+   {
+    "method": "Nowy klucz QKD na ramkę (32 B QKD)",
+    "median_us": 46.4,
+    "p99_us": 59.503999999999905,
+    "max_us": 239.2
+   },
+   {
+    "method": "Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)",
+    "median_us": 218.0,
+    "p99_us": 262.20199999999994,
+    "max_us": 829.8
+   },
+   {
+    "method": "Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG)",
+    "median_us": 226.4,
+    "p99_us": 266.5079999999998,
+    "max_us": 1572.9
+   },
+   {
+    "method": "OTP na ramkę (160 B QKD)",
+    "median_us": 2.5,
+    "p99_us": 4.0,
+    "max_us": 29.0
+   }
+  ]
+ }
+]

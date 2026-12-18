@@ -64,11 +64,11 @@ H2-HYB-L5+DSA & psk\_dhe\_ke ML-KEM-1024 + ML-DSA-87 & 844{,}6 & 1\,218{,}7 & 1\
 \toprule
 Okres wymiany & Wymian & Klucz QKD [B] & EQRNG [B] & QKD [Gb/s] & ML-KEM-768 [Gb/s] & QKD + ML-KEM-768 [Gb/s] & QKD + ML-KEM-1024 [Gb/s] \\
 \midrule
-brak rotacji & 0 & 0 & -- & 49{,}00 & -- & -- & -- \\
-co 64 MiB & 3 & 128 & 384 & 48{,}22 & 47{,}46 & 46{,}82 & 42{,}80 \\
-co 16 MiB & 15 & 512 & 1\,536 & 47{,}29 & 44{,}47 & 44{,}51 & 40{,}94 \\
-co 1 MiB & 255 & 8\,192 & 24\,576 & 37{,}19 & 21{,}24 & 19{,}27 & 18{,}44 \\
-co 256 KiB & 1023 & 32\,768 & 98\,304 & 22{,}64 & 8{,}00 & 7{,}60 & 6{,}63 \\
+brak rotacji & 0 & 0 & -- & 49{,}57 & -- & -- & -- \\
+co 64 MiB & 3 & 128 & 384 & 48{,}20 & 46{,}73 & 46{,}86 & 46{,}97 \\
+co 16 MiB & 15 & 512 & 1\,536 & 47{,}48 & 44{,}19 & 44{,}16 & 43{,}72 \\
+co 1 MiB & 255 & 8\,192 & 24\,576 & 38{,}26 & 21{,}68 & 20{,}79 & 18{,}75 \\
+co 256 KiB & 1023 & 32\,768 & 98\,304 & 23{,}43 & 8{,}17 & 7{,}87 & 6{,}70 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -137,7 +137,7 @@ $Q_{kal}$ / $f_{kal}$ (SKR skalibrowany = 0) & 4{,}931 / 0{,}1409 & model \\
 $Q_{SP}$ / $f_{SP}$ (Shor--Preskill = 0) & 11{,}003 / 0{,}3914 & model \\
 $Q(f=1)$ [\%] & 25{,}758 & model \\
 SKR skalibrowany przy $f = 0$ / $f_{alarm}$ [bit/s] & 450{,}7 / 389{,}2 & model \\
-Maks. opóźnienie wykrycia (odstęp cykli) & 11{,}1 min & zmierzone \\
+Średni odstęp cykli (maks. czas wykrycia nieustalony) & 11{,}1 min & zmierzone \\
 Bity tajne odrzucane przy wykryciu (śr. cykl) & 288\,829 & zmierzone \\
 \bottomrule
 \end{tabular}
@@ -152,12 +152,12 @@ Bity tajne odrzucane przy wykryciu (śr. cykl) & 288\,829 & zmierzone \\
 \toprule
 Metoda & N & Mediana [$\mu$s] & p99 [$\mu$s] & max [$\mu$s] & p99 $<$ 3 ms & max $<$ 3 ms & QKD [B] & EQRNG [B] & Wym. QKD [kbit/s] & Zapas [s] \\
 \midrule
-AES-256-GCM (H2-HYB): szyfrowanie + tag (tx) & 10000 & 1{,}00 & 1{,}10 & 79{,}20 & tak & tak & 0 & 0 & 0{,}0 & $\infty$ \\
-AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx) & 10000 & 2{,}10 & 2{,}40 & 299{,}90 & tak & tak & 0 & 0 & 0{,}0 & $\infty$ \\
-Nowy klucz QKD na ramkę (32 B QKD) & 3000 & 48{,}40 & 61{,}30 & 1\,528{,}60 & tak & tak & 32 & 0 & 256{,}0 & 4{,}10 \\
-Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG) & 3000 & 213{,}90 & 328{,}83 & 1\,987{,}70 & tak & tak & 0 & 96 & 0{,}0 & 2{,}25 \\
-Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG) & 3000 & 222{,}50 & 364{,}13 & 1\,277{,}80 & tak & tak & 32 & 96 & 256{,}0 & 2{,}25 \\
-OTP na ramkę (160 B QKD) & 3000 & 2{,}50 & 3{,}00 & 159{,}90 & tak & tak & 160 & 0 & 1\,280{,}0 & 0{,}82 \\
+AES-256-GCM (H2-HYB): szyfrowanie + tag (tx) & 10000 & 1{,}00 & 2{,}20 & 36{,}10 & tak & tak & 0 & 0 & 0{,}0 & $\infty$ \\
+AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx) & 10000 & 1{,}90 & 3{,}20 & 69{,}90 & tak & tak & 0 & 0 & 0{,}0 & $\infty$ \\
+Nowy klucz QKD na ramkę (32 B QKD) & 3000 & 46{,}40 & 59{,}50 & 239{,}20 & tak & tak & 32 & 0 & 256{,}0 & 4{,}10 \\
+Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG) & 3000 & 218{,}00 & 262{,}20 & 829{,}80 & tak & tak & 0 & 96 & 0{,}0 & 2{,}25 \\
+Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG) & 3000 & 226{,}40 & 266{,}51 & 1\,572{,}90 & tak & tak & 32 & 96 & 256{,}0 & 2{,}25 \\
+OTP na ramkę (160 B QKD) & 3000 & 2{,}50 & 4{,}00 & 29{,}00 & tak & tak & 160 & 0 & 1\,280{,}0 & 0{,}82 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,67 +1,66 @@
-01:50:58 INFO    oqs.oqs: liboqs-python faulthandler is disabled
-01:50:58 INFO    hybrid2.h1: Przypieto proces do logicznego CPU 3 (klasa wydajnosci 1; rdzeni P: 4 z 8)
-01:50:58 INFO    hybrid2: === Dane wejsciowe (C:\Users\grzeg\OneDrive\Dox\Pulpit\Studia\PWR\Praca Inżynierska\Programy\Hybryda 2\Data) ===
-01:50:58 INFO    hybrid2.kms:   klucz_qkd_1M.bin           131264 B  SHA-256 66256bfa57ea3563...  zgodna z oryginalem
-01:50:58 INFO    hybrid2.kms:   klucz_qkd_1M_ids.txt        73836 B  SHA-256 7c8271c1a8fc80e7...  zgodna z oryginalem
-01:50:58 INFO    hybrid2.kms:   rawlogs_20261204_klucz     367607 B  SHA-256 42f05f5052bfcf0c...  zgodna z oryginalem
-01:50:58 INFO    hybrid2.kms:   SHA-256 klucz_qkd_1M.bin zgodny z wartoscia referencyjna
-01:50:59 INFO    hybrid2.kms: [KMS:benchmark] wczytano 4102 kluczy x 32 B (SHA-256 66256bfa57ea3563...)
-01:50:59 INFO    hybrid2.pqc: [EQRNG:5Q] wczytano 216384 B, SHA-256 68d69eba8779f154..., kampania B_5q, 1505.82 bit/s (czas rzeczywisty), 1629.57 bit/s (serwer)
-01:50:59 INFO    hybrid2: === Tryb czesciowy --only m2,m4 (wczytano C:\Users\grzeg\OneDrive\Dox\Pulpit\Studia\PWR\Praca Inżynierska\Programy\Hybryda 2\hybrid2_results\results.json) ===
-01:50:59 INFO    hybrid2: === Benchmarki (bufor KMS 4102 kluczy, pula OTP 131264 B, EQRNG 216384 B) ===
-01:50:59 INFO    hybrid2: --- M2: warstwa danych (256 MiB, rekordy 16 KiB, reps=5, kem=ML-KEM-768,ML-KEM-1024) ---
-01:50:59 INFO    hybrid2.bench:   AES-256-GCM AES-256-GCM          brak rotacji     6125.5 MB/s   49.00 Gb/s  (wymian: 0, QKD 0 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
-01:51:00 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 64 MiB        6027.3 MB/s   48.22 Gb/s  (wymian: 3, QKD 128 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
-01:51:00 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 64 MiB        5932.2 MB/s   47.46 Gb/s  (wymian: 3, QKD 0 B, EQRNG 384 B, odtworzenia KMS 0, EQRNG 0)
-01:51:01 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 64 MiB        5853.1 MB/s   46.82 Gb/s  (wymian: 3, QKD 128 B, EQRNG 384 B, odtworzenia KMS 0, EQRNG 0)
-01:51:02 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 64 MiB        5350.0 MB/s   42.80 Gb/s  (wymian: 3, QKD 128 B, EQRNG 384 B, odtworzenia KMS 0, EQRNG 0)
-01:51:02 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 16 MiB        5911.0 MB/s   47.29 Gb/s  (wymian: 15, QKD 512 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
-01:51:03 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 16 MiB        5559.0 MB/s   44.47 Gb/s  (wymian: 15, QKD 0 B, EQRNG 1536 B, odtworzenia KMS 0, EQRNG 0)
-01:51:04 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 16 MiB        5564.0 MB/s   44.51 Gb/s  (wymian: 15, QKD 512 B, EQRNG 1536 B, odtworzenia KMS 0, EQRNG 0)
-01:51:05 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 16 MiB        5117.8 MB/s   40.94 Gb/s  (wymian: 15, QKD 512 B, EQRNG 1536 B, odtworzenia KMS 0, EQRNG 0)
-01:51:05 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 1 MiB         4648.9 MB/s   37.19 Gb/s  (wymian: 255, QKD 8192 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
-01:51:07 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 1 MiB         2655.0 MB/s   21.24 Gb/s  (wymian: 255, QKD 0 B, EQRNG 24576 B, odtworzenia KMS 0, EQRNG 0)
-01:51:07 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 206592 -> 0 (odtworzenie #1, powod: benchmark M2 QKD + ML-KEM-768, #1). Bajty puli odtwarzane w benchmarku.
-01:51:08 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 1 MiB         2408.9 MB/s   19.27 Gb/s  (wymian: 255, QKD 8192 B, EQRNG 24576 B, odtworzenia KMS 0, EQRNG 1)
-01:51:08 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #1): pozostalo 158 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-1024, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:08 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #2, powod: benchmark M2 QKD + ML-KEM-1024, #1). Bajty puli odtwarzane w benchmarku.
-01:51:09 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 1 MiB         2305.3 MB/s   18.44 Gb/s  (wymian: 255, QKD 8192 B, EQRNG 24576 B, odtworzenia KMS 1, EQRNG 1)
-01:51:10 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #2): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD (Clavis II), #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:10 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 256 KiB       2829.9 MB/s   22.64 Gb/s  (wymian: 1023, QKD 32768 B, EQRNG 0 B, odtworzenia KMS 1, EQRNG 0)
-01:51:11 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 172032 -> 0 (odtworzenie #3, powod: benchmark M2 ML-KEM-768, #1). Bajty puli odtwarzane w benchmarku.
-01:51:11 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #4, powod: benchmark M2 ML-KEM-768, #2). Bajty puli odtwarzane w benchmarku.
-01:51:12 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #5, powod: benchmark M2 ML-KEM-768, #3). Bajty puli odtwarzane w benchmarku.
-01:51:13 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 256 KiB        999.7 MB/s    8.00 Gb/s  (wymian: 1023, QKD 0 B, EQRNG 98304 B, odtworzenia KMS 0, EQRNG 3)
-01:51:13 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #3): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-768, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:13 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #6, powod: benchmark M2 QKD + ML-KEM-768, #2). Bajty puli odtwarzane w benchmarku.
-01:51:14 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #7, powod: benchmark M2 QKD + ML-KEM-768, #3). Bajty puli odtwarzane w benchmarku.
-01:51:15 DEBUG   hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #4): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-768, #2). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:15 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #8, powod: benchmark M2 QKD + ML-KEM-768, #4). Bajty puli odtwarzane w benchmarku.
-01:51:15 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 256 KiB        950.5 MB/s    7.60 Gb/s  (wymian: 1023, QKD 32768 B, EQRNG 98304 B, odtworzenia KMS 2, EQRNG 3)
-01:51:15 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #9, powod: benchmark M2 QKD + ML-KEM-1024, #2). Bajty puli odtwarzane w benchmarku.
-01:51:16 DEBUG   hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #5): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-1024, #2). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:16 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #10, powod: benchmark M2 QKD + ML-KEM-1024, #3). Bajty puli odtwarzane w benchmarku.
-01:51:17 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #11, powod: benchmark M2 QKD + ML-KEM-1024, #4). Bajty puli odtwarzane w benchmarku.
-01:51:18 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 256 KiB        829.0 MB/s    6.63 Gb/s  (wymian: 1023, QKD 32768 B, EQRNG 98304 B, odtworzenia KMS 1, EQRNG 3)
-01:51:18 INFO    hybrid2: --- M4: Smart Grid (ramka 160 B, limit 3 ms, 1000 ramek/s) ---
-01:51:18 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #6): pozostalo 0 z 4102 kluczy (powod: benchmark M4 klucz QKD na ramke, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:18 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 216384 -> 0 (odtworzenie #12, powod: benchmark M4 ML-KEM-768 na ramke, #1). Bajty puli odtwarzane w benchmarku.
-01:51:19 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 216384 -> 0 (odtworzenie #13, powod: benchmark M4 QKD+ML-KEM na ramke, #1). Bajty puli odtwarzane w benchmarku.
-01:51:19 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #7): pozostalo 0 z 4102 kluczy (powod: benchmark M4 QKD+ML-KEM na ramke, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
-01:51:20 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 216384 -> 0 (odtworzenie #14, powod: benchmark M4 QKD+ML-KEM na ramke, #2). Bajty puli odtwarzane w benchmarku.
-01:51:20 WARNING hybrid2.kms: [QKD-OTP] RESET offsetu 131200 -> 0 (powod: benchmark M4 OTP na ramke, #1). Bajty klucza beda POWTORNIE uzyte - tryb niedopuszczalny produkcyjnie.
-01:51:20 DEBUG   hybrid2.kms: [QKD-OTP] RESET offsetu 131200 -> 0 (powod: benchmark M4 OTP na ramke, #2). Bajty klucza beda POWTORNIE uzyte - tryb niedopuszczalny produkcyjnie.
-01:51:20 DEBUG   hybrid2.kms: [QKD-OTP] RESET offsetu 131200 -> 0 (powod: benchmark M4 OTP na ramke, #3). Bajty klucza beda POWTORNIE uzyte - tryb niedopuszczalny produkcyjnie.
-01:51:20 INFO    hybrid2.bench:   AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)                         mediana     1.00 us  p99     1.10  max    79.20  limit p99 TAK  max TAK
-01:51:20 INFO    hybrid2.bench:   AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)                   mediana     2.10 us  p99     2.40  max   299.90  limit p99 TAK  max TAK
-01:51:20 INFO    hybrid2.bench:   Nowy klucz QKD na ramkę (32 B QKD)                                   mediana    48.40 us  p99    61.30  max  1528.60  limit p99 TAK  max TAK
-01:51:20 INFO    hybrid2.bench:   Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)                          mediana   213.90 us  p99   328.83  max  1987.70  limit p99 TAK  max TAK
-01:51:20 INFO    hybrid2.bench:   Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG)         mediana   222.50 us  p99   364.13  max  1277.80  limit p99 TAK  max TAK
-01:51:20 INFO    hybrid2.bench:   OTP na ramkę (160 B QKD)                                             mediana     2.50 us  p99     3.00  max   159.90  limit p99 TAK  max TAK
-01:51:20 INFO    hybrid2.bench:   M4 odtworzenia pul: KMS 2, EQRNG 3, OTP QKD 3
-01:51:20 INFO    hybrid2: --- Audyt unikalnosci par (SHA-256(klucz), nonce) ---
-01:51:20 INFO    hybrid2:   zakres M2,M4: 1700421 par (1700421 unikalnych), powtorzenia = 0 (M2: 1671168, M4: 29253)
-01:51:20 INFO    hybrid2:   odtworzenia pul w tym przebiegu: KMS 7 {'benchmark M2 QKD + ML-KEM-1024': 2, 'benchmark M2 QKD (Clavis II)': 1, 'benchmark M2 QKD + ML-KEM-768': 2, 'benchmark M4 klucz QKD na ramke': 1, 'benchmark M4 QKD+ML-KEM na ramke': 1}; OTP QKD 3 {'benchmark M4 OTP na ramke': 3}; EQRNG 14 {'benchmark M2 QKD + ML-KEM-768': 4, 'benchmark M2 QKD + ML-KEM-1024': 4, 'benchmark M2 ML-KEM-768': 3, 'benchmark M4 ML-KEM-768 na ramke': 1, 'benchmark M4 QKD+ML-KEM na ramke': 2}
-01:51:20 INFO    hybrid2: === Kontrola z sekcja 5 ===
-01:51:20 INFO    hybrid2.verify:   wartosci kontrolne (sekcja 5): 69 OK, 0 odchylen, 0 jeszcze nie policzonych
-01:51:20 INFO    hybrid2: Zaktualizowano C:\Users\grzeg\OneDrive\Dox\Pulpit\Studia\PWR\Praca Inżynierska\Programy\Hybryda 2\hybrid2_results\results.json (tylko m2,m4) w 22.4 s. Uruchom --report-only, aby odswiezyc raporty.
+02:47:04 INFO    hybrid2.h1: Przypieto proces do logicznego CPU 3 (klasa wydajnosci 1; rdzeni P: 4 z 8)
+02:47:04 INFO    hybrid2: === Dane wejsciowe (C:\Users\grzeg\OneDrive\Dox\Pulpit\Studia\PWR\Praca Inżynierska\Programy\Hybryda 2\Data) ===
+02:47:04 INFO    hybrid2.kms:   klucz_qkd_1M.bin           131264 B  SHA-256 66256bfa57ea3563...  zgodna z oryginalem
+02:47:04 INFO    hybrid2.kms:   klucz_qkd_1M_ids.txt        73836 B  SHA-256 7c8271c1a8fc80e7...  zgodna z oryginalem
+02:47:04 INFO    hybrid2.kms:   rawlogs_20261204_klucz     367607 B  SHA-256 42f05f5052bfcf0c...  zgodna z oryginalem
+02:47:04 INFO    hybrid2.kms:   SHA-256 klucz_qkd_1M.bin zgodny z wartoscia referencyjna
+02:47:04 INFO    hybrid2.kms: [KMS:benchmark] wczytano 4102 kluczy x 32 B (SHA-256 66256bfa57ea3563...)
+02:47:04 INFO    hybrid2.pqc: [EQRNG:5Q] wczytano 216384 B, SHA-256 68d69eba8779f154..., kampania B_5q, 1505.82 bit/s (czas rzeczywisty), 1629.57 bit/s (serwer)
+02:47:04 INFO    hybrid2: === Tryb czesciowy --only m2,m4 (wczytano C:\Users\grzeg\OneDrive\Dox\Pulpit\Studia\PWR\Praca Inżynierska\Programy\Hybryda 2\hybrid2_results\results.json) ===
+02:47:04 INFO    hybrid2: === Benchmarki (bufor KMS 4102 kluczy, pula OTP 131264 B, EQRNG 216384 B) ===
+02:47:04 INFO    hybrid2: --- M2: warstwa danych (256 MiB, rekordy 16 KiB, reps=5, kem=ML-KEM-768,ML-KEM-1024) ---
+02:47:24 INFO    hybrid2.bench:   AES-256-GCM AES-256-GCM          brak rotacji     6196.8 MB/s   49.57 Gb/s  (wymian: 0, QKD 0 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
+02:47:25 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 64 MiB        6024.8 MB/s   48.20 Gb/s  (wymian: 3, QKD 128 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
+02:47:25 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 64 MiB        5840.9 MB/s   46.73 Gb/s  (wymian: 3, QKD 0 B, EQRNG 384 B, odtworzenia KMS 0, EQRNG 0)
+02:47:26 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 64 MiB        5858.0 MB/s   46.86 Gb/s  (wymian: 3, QKD 128 B, EQRNG 384 B, odtworzenia KMS 0, EQRNG 0)
+02:47:27 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 64 MiB        5871.0 MB/s   46.97 Gb/s  (wymian: 3, QKD 128 B, EQRNG 384 B, odtworzenia KMS 0, EQRNG 0)
+02:47:27 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 16 MiB        5935.5 MB/s   47.48 Gb/s  (wymian: 15, QKD 512 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
+02:47:28 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 16 MiB        5523.2 MB/s   44.19 Gb/s  (wymian: 15, QKD 0 B, EQRNG 1536 B, odtworzenia KMS 0, EQRNG 0)
+02:47:28 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 16 MiB        5520.2 MB/s   44.16 Gb/s  (wymian: 15, QKD 512 B, EQRNG 1536 B, odtworzenia KMS 0, EQRNG 0)
+02:47:29 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 16 MiB        5464.4 MB/s   43.72 Gb/s  (wymian: 15, QKD 512 B, EQRNG 1536 B, odtworzenia KMS 0, EQRNG 0)
+02:47:30 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 1 MiB         4782.3 MB/s   38.26 Gb/s  (wymian: 255, QKD 8192 B, EQRNG 0 B, odtworzenia KMS 0, EQRNG 0)
+02:47:31 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 1 MiB         2709.4 MB/s   21.68 Gb/s  (wymian: 255, QKD 0 B, EQRNG 24576 B, odtworzenia KMS 0, EQRNG 0)
+02:47:31 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 206592 -> 0 (odtworzenie #1, powod: benchmark M2 QKD + ML-KEM-768, #1). Bajty puli odtwarzane w benchmarku.
+02:47:32 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 1 MiB         2598.6 MB/s   20.79 Gb/s  (wymian: 255, QKD 8192 B, EQRNG 24576 B, odtworzenia KMS 0, EQRNG 1)
+02:47:32 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #1): pozostalo 158 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-1024, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:33 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #2, powod: benchmark M2 QKD + ML-KEM-1024, #1). Bajty puli odtwarzane w benchmarku.
+02:47:33 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 1 MiB         2344.1 MB/s   18.75 Gb/s  (wymian: 255, QKD 8192 B, EQRNG 24576 B, odtworzenia KMS 1, EQRNG 1)
+02:47:34 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #2): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD (Clavis II), #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:34 INFO    hybrid2.bench:   AES-256-GCM QKD (Clavis II)      co 256 KiB       2928.1 MB/s   23.43 Gb/s  (wymian: 1023, QKD 32768 B, EQRNG 0 B, odtworzenia KMS 1, EQRNG 0)
+02:47:35 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 172032 -> 0 (odtworzenie #3, powod: benchmark M2 ML-KEM-768, #1). Bajty puli odtwarzane w benchmarku.
+02:47:35 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #4, powod: benchmark M2 ML-KEM-768, #2). Bajty puli odtwarzane w benchmarku.
+02:47:36 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #5, powod: benchmark M2 ML-KEM-768, #3). Bajty puli odtwarzane w benchmarku.
+02:47:37 INFO    hybrid2.bench:   AES-256-GCM ML-KEM-768           co 256 KiB       1020.9 MB/s    8.17 Gb/s  (wymian: 1023, QKD 0 B, EQRNG 98304 B, odtworzenia KMS 0, EQRNG 3)
+02:47:37 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #3): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-768, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:37 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #6, powod: benchmark M2 QKD + ML-KEM-768, #2). Bajty puli odtwarzane w benchmarku.
+02:47:38 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #7, powod: benchmark M2 QKD + ML-KEM-768, #3). Bajty puli odtwarzane w benchmarku.
+02:47:38 DEBUG   hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #4): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-768, #2). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:38 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #8, powod: benchmark M2 QKD + ML-KEM-768, #4). Bajty puli odtwarzane w benchmarku.
+02:47:39 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-768     co 256 KiB        983.9 MB/s    7.87 Gb/s  (wymian: 1023, QKD 32768 B, EQRNG 98304 B, odtworzenia KMS 2, EQRNG 3)
+02:47:39 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #9, powod: benchmark M2 QKD + ML-KEM-1024, #2). Bajty puli odtwarzane w benchmarku.
+02:47:40 DEBUG   hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #5): pozostalo 6 z 4102 kluczy (powod: benchmark M2 QKD + ML-KEM-1024, #2). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:40 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #10, powod: benchmark M2 QKD + ML-KEM-1024, #3). Bajty puli odtwarzane w benchmarku.
+02:47:41 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 196608 -> 0 (odtworzenie #11, powod: benchmark M2 QKD + ML-KEM-1024, #4). Bajty puli odtwarzane w benchmarku.
+02:47:41 INFO    hybrid2.bench:   AES-256-GCM QKD + ML-KEM-1024    co 256 KiB        837.5 MB/s    6.70 Gb/s  (wymian: 1023, QKD 32768 B, EQRNG 98304 B, odtworzenia KMS 1, EQRNG 3)
+02:47:41 INFO    hybrid2: --- M4: Smart Grid (ramka 160 B, limit 3 ms, 1000 ramek/s) ---
+02:47:42 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #6): pozostalo 0 z 4102 kluczy (powod: benchmark M4 klucz QKD na ramke, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:42 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 216384 -> 0 (odtworzenie #12, powod: benchmark M4 ML-KEM-768 na ramke, #1). Bajty puli odtwarzane w benchmarku.
+02:47:43 WARNING hybrid2.pqc: [EQRNG:5Q] RESET offsetu 216384 -> 0 (odtworzenie #13, powod: benchmark M4 QKD+ML-KEM na ramke, #1). Bajty puli odtwarzane w benchmarku.
+02:47:43 WARNING hybrid2.kms: [KMS:benchmark] RESET bufora (odtworzenie #7): pozostalo 0 z 4102 kluczy (powod: benchmark M4 QKD+ML-KEM na ramke, #1). Wyprowadzenie klucza ruchu uwzglednia licznik odtworzen (nowy klucz i IV) - tryb tylko benchmarkowy.
+02:47:43 DEBUG   hybrid2.pqc: [EQRNG:5Q] RESET offsetu 216384 -> 0 (odtworzenie #14, powod: benchmark M4 QKD+ML-KEM na ramke, #2). Bajty puli odtwarzane w benchmarku.
+02:47:44 WARNING hybrid2.kms: [QKD-OTP] RESET offsetu 131200 -> 0 (powod: benchmark M4 OTP na ramke, #1). Bajty klucza beda POWTORNIE uzyte - tryb niedopuszczalny produkcyjnie.
+02:47:44 DEBUG   hybrid2.kms: [QKD-OTP] RESET offsetu 131200 -> 0 (powod: benchmark M4 OTP na ramke, #2). Bajty klucza beda POWTORNIE uzyte - tryb niedopuszczalny produkcyjnie.
+02:47:44 DEBUG   hybrid2.kms: [QKD-OTP] RESET offsetu 131200 -> 0 (powod: benchmark M4 OTP na ramke, #3). Bajty klucza beda POWTORNIE uzyte - tryb niedopuszczalny produkcyjnie.
+02:47:44 INFO    hybrid2.bench:   AES-256-GCM (H2-HYB): szyfrowanie + tag (tx)                         mediana     1.00 us  p99     2.20  max    36.10  limit p99 TAK  max TAK
+02:47:44 INFO    hybrid2.bench:   AES-256-GCM (H2-HYB): nadawca + odbiorca (tx + rx)                   mediana     1.90 us  p99     3.20  max    69.90  limit p99 TAK  max TAK
+02:47:44 INFO    hybrid2.bench:   Nowy klucz QKD na ramkę (32 B QKD)                                   mediana    46.40 us  p99    59.50  max   239.20  limit p99 TAK  max TAK
+02:47:44 INFO    hybrid2.bench:   Nowy klucz ML-KEM-768 na ramkę (96 B EQRNG)                          mediana   218.00 us  p99   262.20  max   829.80  limit p99 TAK  max TAK
+02:47:44 INFO    hybrid2.bench:   Nowy klucz QKD + ML-KEM-768 na ramkę (32 B QKD + 96 B EQRNG)         mediana   226.40 us  p99   266.51  max  1572.90  limit p99 TAK  max TAK
+02:47:44 INFO    hybrid2.bench:   OTP na ramkę (160 B QKD)                                             mediana     2.50 us  p99     4.00  max    29.00  limit p99 TAK  max TAK
+02:47:44 INFO    hybrid2.bench:   M4 odtworzenia pul: KMS 2, EQRNG 3, OTP QKD 3
+02:47:44 INFO    hybrid2: --- Audyt unikalnosci par (SHA-256(klucz), nonce) ---
+02:47:44 INFO    hybrid2:   zakres M2,M4: 1700421 par (1700421 unikalnych), powtorzenia = 0 (M2: 1671168, M4: 29253)
+02:47:44 INFO    hybrid2:   odtworzenia pul w tym przebiegu: KMS 7 {'benchmark M2 QKD + ML-KEM-1024': 2, 'benchmark M2 QKD (Clavis II)': 1, 'benchmark M2 QKD + ML-KEM-768': 2, 'benchmark M4 klucz QKD na ramke': 1, 'benchmark M4 QKD+ML-KEM na ramke': 1}; OTP QKD 3 {'benchmark M4 OTP na ramke': 3}; EQRNG 14 {'benchmark M2 QKD + ML-KEM-768': 4, 'benchmark M2 QKD + ML-KEM-1024': 4, 'benchmark M2 ML-KEM-768': 3, 'benchmark M4 ML-KEM-768 na ramke': 1, 'benchmark M4 QKD+ML-KEM na ramke': 2}
+02:47:44 INFO    hybrid2: === Kontrola z sekcja 5 ===
+02:47:44 INFO    hybrid2.verify:   wartosci kontrolne (sekcja 5): 69 OK, 0 odchylen, 0 jeszcze nie policzonych
+02:47:44 INFO    hybrid2: Zaktualizowano C:\Users\grzeg\OneDrive\Dox\Pulpit\Studia\PWR\Praca Inżynierska\Programy\Hybryda 2\hybrid2_results\results.json (tylko m2,m4) w 41.1 s. Uruchom --report-only, aby odswiezyc raporty.
